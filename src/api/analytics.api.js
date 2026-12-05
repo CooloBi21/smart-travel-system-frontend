@@ -5,3 +5,9 @@ export const getPlatformAnalyticsApi = async () => {
 
   return response.data;
 };
+
+export const getCompanyAnalyticsApi = async () => {
+  const response = await API.get('/analytics/company');
+
+  return response.data;
+};

@@ -6,8 +6,10 @@ import {
   CalendarCheck2,
   CheckCircle2,
   CircleDollarSign,
+  CreditCard,
   RefreshCw,
   Users,
+  WalletCards,
 } from 'lucide-react';
 
 import { getPlatformAnalyticsApi } from '../../api/analytics.api';
@@ -128,6 +130,8 @@ export default function AnalyticsPage() {
 
   const hasBookingStatuses = Array.isArray(bookingStatuses);
   const hasMonthlyBookings = Array.isArray(monthlyBookings);
+  const successfulPaymentsByMethod =
+    overview?.successfulPaymentsByMethod;
 
   const stats = [
     {
@@ -141,10 +145,21 @@ export default function AnalyticsPage() {
       icon: CheckCircle2,
     },
     {
-      label: 'Giá trị booking xác nhận/hoàn thành',
-      value: overview?.totalRevenue,
+      label: 'Tổng thanh toán thành công',
+      value: overview?.totalSuccessfulPaymentValue ?? overview?.totalRevenue,
       icon: CircleDollarSign,
       currency: true,
+    },
+    {
+      label: 'Tổng giá trị booking',
+      value: overview?.totalBookingValue,
+      icon: WalletCards,
+      currency: true,
+    },
+    {
+      label: 'Payment SUCCESS',
+      value: overview?.successfulPaymentCount,
+      icon: CreditCard,
     },
     {
       label: 'Tổng tour',
@@ -212,14 +227,15 @@ export default function AnalyticsPage() {
       )}
 
       {loading && !data ? (
-        <AnalyticsState>
-          <RefreshCw
-            size={18}
-            className="platform-spin"
-            aria-hidden="true"
-          />
-          Đang tải dữ liệu phân tích...
-        </AnalyticsState>
+        <div
+          className="platform-analytics-skeleton"
+          role="status"
+          aria-label="Đang tải dữ liệu phân tích"
+        >
+          {Array.from({ length: 6 }, (_, index) => (
+            <span key={index} />
+          ))}
+        </div>
       ) : !data ? (
         !error && (
           <AnalyticsState>
@@ -324,6 +340,46 @@ export default function AnalyticsPage() {
                 </div>
               )}
             </section>
+
+            <section className="platform-section platform-analytics-payments">
+              <div className="platform-section-header">
+                <div>
+                  <h2>Thanh toán thành công theo phương thức</h2>
+                  <p>
+                    Chỉ bao gồm một payment SUCCESS hợp lệ cho mỗi booking.
+                  </p>
+                </div>
+              </div>
+
+              {!hasOverview || !successfulPaymentsByMethod ? (
+                <AnalyticsState>
+                  Chưa có dữ liệu phân loại phương thức thanh toán.
+                </AnalyticsState>
+              ) : (
+                <div className="platform-analytics-status-list">
+                  <div className="platform-analytics-status-row">
+                    <span>SIMULATED</span>
+                    <strong>
+                      {formatNumber(successfulPaymentsByMethod.SIMULATED?.count)} payment ·{' '}
+                      {formatCurrency(successfulPaymentsByMethod.SIMULATED?.amount)}
+                    </strong>
+                  </div>
+
+                  <div className="platform-analytics-status-row">
+                    <span>VNPAY Sandbox</span>
+                    <strong>
+                      {formatNumber(successfulPaymentsByMethod.VNPAY?.count)} payment ·{' '}
+                      {formatCurrency(successfulPaymentsByMethod.VNPAY?.amount)}
+                    </strong>
+                  </div>
+                </div>
+              )}
+
+              <p className="platform-analytics-note is-payment-note">
+                SIMULATED và VNPay Sandbox xác nhận luồng thanh toán thử nghiệm trong
+                hệ thống, không đồng nghĩa với doanh thu ngân hàng thực nhận.
+              </p>
+            </section>
           </div>
 
           <section className="platform-section platform-analytics-monthly">
@@ -349,9 +405,7 @@ export default function AnalyticsPage() {
                     <tr>
                       <th scope="col">Tháng tạo booking</th>
                       <th scope="col">Số booking</th>
-                      <th scope="col">
-                        Giá trị booking xác nhận/hoàn thành
-                      </th>
+                      <th scope="col">Giá trị booking</th>
                     </tr>
                   </thead>
 
@@ -360,9 +414,9 @@ export default function AnalyticsPage() {
                       <tr
                         key={`${item.month ?? 'unknown'}-${index}`}
                       >
-                        <td>{formatMonth(item.month)}</td>
-                        <td>{formatNumber(item.bookingCount)}</td>
-                        <td>{formatCurrency(item.revenue)}</td>
+                        <td data-label="Tháng">{formatMonth(item.month)}</td>
+                        <td data-label="Số booking">{formatNumber(item.bookingCount)}</td>
+                        <td data-label="Giá trị booking">{formatCurrency(item.revenue)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -375,6 +429,11 @@ export default function AnalyticsPage() {
               của các booking đã xác nhận hoặc hoàn thành. Đây không phải
               số tiền đã thu thực tế. Dữ liệu theo tháng được nhóm theo
               thời điểm tạo booking.
+            </p>
+            <p className="platform-analytics-note is-payment-note">
+              Tổng thanh toán thành công chỉ cộng payment có trạng thái SUCCESS.
+              Phương thức SIMULATED xác nhận luồng thanh toán trong hệ thống, không
+              đồng nghĩa tiền đã được ngân hàng chuyển thực tế.
             </p>
           </section>
         </>

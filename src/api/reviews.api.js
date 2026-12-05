@@ -22,3 +22,8 @@ export async function updateReviewApi(reviewId, data) {
   );
   return response.data;
 }
+
+export async function getCompanyReviewsApi() {
+  const response = await api.get('/reviews/company');
+  return response.data;
+}

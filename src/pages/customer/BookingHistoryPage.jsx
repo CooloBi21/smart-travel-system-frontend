@@ -3,14 +3,21 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   CalendarDays,
+  CheckCircle2,
+  Clock3,
   CreditCard,
   MessageSquare,
   Receipt,
+  RefreshCw,
   Star,
   Users,
+  XCircle,
 } from 'lucide-react';
 
-import { getMyBookingsApi } from '../../api/bookings.api';
+import {
+  cancelMyBookingApi,
+  getMyBookingsApi,
+} from '../../api/bookings.api';
 import {
   createReviewApi,
   getMyReviewsApi,
@@ -28,25 +35,64 @@ function formatDate(value) {
     return 'Chưa xác định';
   }
 
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Ngày không hợp lệ';
+  }
+
   return new Intl.DateTimeFormat('vi-VN', {
     dateStyle: 'medium',
-  }).format(new Date(value));
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(date);
+}
+
+function formatDateTime(value) {
+  if (!value) {
+    return 'Chưa xác định';
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Ngày không hợp lệ';
+  }
+
+  return new Intl.DateTimeFormat('vi-VN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(date);
+}
+
+function getDeparturePaymentState(departureDate) {
+  if (!departureDate) {
+    return 'missing';
+  }
+
+  const departureTime = new Date(departureDate).getTime();
+
+  if (Number.isNaN(departureTime)) {
+    return 'invalid';
+  }
+
+  return departureTime > Date.now() ? 'future' : 'past';
 }
 
 const bookingTabs = [
   {
     id: 'upcoming',
-    label: 'Upcoming',
+    label: 'Sắp tới',
     statuses: ['PENDING', 'CONFIRMED'],
   },
   {
     id: 'completed',
-    label: 'Completed',
+    label: 'Hoàn thành',
     statuses: ['COMPLETED'],
   },
   {
     id: 'cancelled',
-    label: 'Cancelled',
+    label: 'Đã hủy',
     statuses: ['CANCELLED'],
   },
 ];
@@ -64,6 +110,12 @@ function getPaymentStatusLabel(status) {
     default:
       return status;
   }
+}
+
+function getPaymentMethodLabel(method) {
+  return method === 'SIMULATED'
+    ? 'Thanh toán mô phỏng (SIMULATED)'
+    : method || 'Chưa có thanh toán';
 }
 
 function getStatusLabel(status) {
@@ -110,6 +162,15 @@ export default function BookingHistoryPage() {
   const [reviewLoading, setReviewLoading] = useState(false);
   const [reviewError, setReviewError] = useState('');
   const [reviewSuccess, setReviewSuccess] = useState('');
+  const [reviewLookupAvailable, setReviewLookupAvailable] =
+    useState(true);
+  const [cancellingBookingId, setCancellingBookingId] =
+    useState(null);
+  const [cancellationError, setCancellationError] =
+    useState('');
+  const [cancellationSuccess, setCancellationSuccess] =
+    useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const activeBookingTab = bookingTabs.find(
     (tab) => tab.id === activeTab,
   );
@@ -125,11 +186,21 @@ export default function BookingHistoryPage() {
         setLoading(true);
         setError('');
 
-        const [response, reviewsResponse] =
-          await Promise.all([
+        const [bookingsResult, reviewsResult] =
+          await Promise.allSettled([
             getMyBookingsApi(),
             getMyReviewsApi(),
           ]);
+
+        if (bookingsResult.status === 'rejected') {
+          throw bookingsResult.reason;
+        }
+
+        const response = bookingsResult.value;
+        const reviewsResponse =
+          reviewsResult.status === 'fulfilled'
+            ? reviewsResult.value
+            : [];
 
         if (cancelled) {
           return;
@@ -156,6 +227,9 @@ export default function BookingHistoryPage() {
         );
 
         setReviewedBookingIds(reviewedIds);
+        setReviewLookupAvailable(
+          reviewsResult.status === 'fulfilled',
+        );
       } catch (requestError) {
         if (cancelled) {
           return;
@@ -177,7 +251,7 @@ export default function BookingHistoryPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const handleSubmitReview = async (bookingId) => {
     try {
@@ -227,6 +301,50 @@ export default function BookingHistoryPage() {
     }
   };
 
+  const handleCancelBooking = async (bookingId) => {
+    const confirmed = window.confirm(
+      'Bạn có chắc muốn hủy booking đang chờ thanh toán này?',
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      setCancellingBookingId(bookingId);
+      setCancellationError('');
+      setCancellationSuccess('');
+
+      const cancelledBooking =
+        await cancelMyBookingApi(bookingId);
+
+      setBookings((currentBookings) =>
+        currentBookings.map((booking) =>
+          Number(booking.id) === Number(bookingId)
+            ? { ...booking, ...cancelledBooking }
+            : booking,
+        ),
+      );
+      setCancellationSuccess(
+        `Booking #${bookingId} đã được hủy.`,
+      );
+    } catch (requestError) {
+      const status = requestError.response?.status;
+      const fallbackMessage =
+        status === 404
+          ? 'Không tìm thấy booking hoặc bạn không có quyền truy cập.'
+          : status === 409
+            ? 'Booking không còn đủ điều kiện để hủy.'
+            : 'Không thể hủy booking. Vui lòng thử lại.';
+
+      setCancellationError(
+        requestError.response?.data?.message || fallbackMessage,
+      );
+    } finally {
+      setCancellingBookingId(null);
+    }
+  };
+
   return (
     <main className="page-container booking-history-page">
       <div className="page-header">
@@ -253,8 +371,8 @@ export default function BookingHistoryPage() {
       </div>
 
       {loading && (
-        <div className="state-message">
-          Đang tải lịch sử đặt tour...
+        <div className="booking-history-skeleton" aria-label="Đang tải lịch sử đặt tour">
+          <span /><span /><span />
         </div>
       )}
 
@@ -262,11 +380,25 @@ export default function BookingHistoryPage() {
         <div className="error-state">
           <h2>Không thể tải lịch sử đặt tour</h2>
           <p>{error}</p>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => setReloadKey((value) => value + 1)}
+          >
+            <RefreshCw size={16} />
+            Thử lại
+          </button>
         </div>
       )}
 
       {!loading && !error && (
         <>
+          <section className="booking-history-overview" aria-label="Tổng quan booking">
+            <article><Receipt size={20} /><span>Tổng booking<strong>{bookings.length}</strong></span></article>
+            <article><Clock3 size={20} /><span>Đang theo dõi<strong>{bookings.filter((item) => ['PENDING', 'CONFIRMED'].includes(item.status)).length}</strong></span></article>
+            <article><CheckCircle2 size={20} /><span>Hoàn thành<strong>{bookings.filter((item) => item.status === 'COMPLETED').length}</strong></span></article>
+          </section>
+
           <div className="booking-tabs" role="tablist" aria-label="Lọc booking">
             {bookingTabs.map((tab) => {
               const count = bookings.filter((booking) =>
@@ -291,6 +423,28 @@ export default function BookingHistoryPage() {
             })}
           </div>
 
+          {reviewSuccess && (
+            <p className="state-message">{reviewSuccess}</p>
+          )}
+
+          {cancellationSuccess && (
+            <p className="state-message">
+              {cancellationSuccess}
+            </p>
+          )}
+
+          {cancellationError && (
+            <p className="error-message">
+              {cancellationError}
+            </p>
+          )}
+
+          {!reviewLookupAvailable && (
+            <p className="state-message">
+              Chưa thể xác minh trạng thái đánh giá. Danh sách booking vẫn được hiển thị.
+            </p>
+          )}
+
           {bookings.length === 0 ? (
             <div className="empty-state">
               <Receipt size={42} />
@@ -314,17 +468,22 @@ export default function BookingHistoryPage() {
             </div>
           ) : (
             <div className="booking-list">
-            {reviewSuccess && (
-              <p className="state-message">
-                {reviewSuccess}
-              </p>
-            )}
+            {filteredBookings.map((booking) => {
+              const departurePaymentState =
+                getDeparturePaymentState(booking.departureDate);
+              const paymentStatus =
+                booking.payment?.status || booking.paymentStatus || null;
+              const pendingVnpay = booking.payment?.paymentMethod === 'VNPAY' && paymentStatus === 'PENDING';
+              const canPay =
+                booking.status === 'PENDING' &&
+                paymentStatus !== 'SUCCESS' &&
+                departurePaymentState === 'future';
 
-            {filteredBookings.map((booking) => (
-              <article
-                className="booking-card"
-                key={booking.id}
-              >
+              return (
+                <article
+                  className="booking-card"
+                  key={booking.id}
+                >
                 <div className="booking-card-header">
                   <div>
                     <span className="booking-label">
@@ -337,16 +496,23 @@ export default function BookingHistoryPage() {
                     </h2>
                   </div>
 
-                  <span
-                    className={`status-badge ${getStatusClass(
-                      booking.status,
-                    )}`}
-                  >
-                    {getStatusLabel(
-                      booking.status,
+                  <div className="booking-card-statuses">
+                    <span className={`status-badge ${getStatusClass(booking.status)}`}>
+                      {getStatusLabel(booking.status)}
+                    </span>
+                    {paymentStatus && (
+                      <span className={`status-badge payment-${paymentStatus.toLowerCase()}`}>
+                        {getPaymentStatusLabel(paymentStatus)}
+                      </span>
                     )}
-                  </span>
+                  </div>
                 </div>
+
+                {booking.historicalDataSource === 'LEGACY_LIVE' && (
+                  <p className="historical-data-note">
+                    Booking cũ: thông tin tour đang được tham chiếu từ dữ liệu hiện tại.
+                  </p>
+                )}
 
                 <div className="booking-info-grid">
                   <div>
@@ -369,6 +535,13 @@ export default function BookingHistoryPage() {
                   </div>
 
                   <div>
+                    <Receipt size={18} />
+                    <span>
+                      Công ty: {booking.companyName || 'Chưa xác định'}
+                    </span>
+                  </div>
+
+                  <div>
                     <CreditCard size={18} />
 
                     <span>
@@ -376,16 +549,46 @@ export default function BookingHistoryPage() {
                     </span>
                   </div>
 
-                  {typeof booking.paymentStatus === 'string' &&
-                    booking.paymentStatus && (
+                  {typeof paymentStatus === 'string' &&
+                    paymentStatus && (
                       <div>
                         <CreditCard size={18} />
                         <span>
                           Thanh toán:{' '}
-                          {getPaymentStatusLabel(booking.paymentStatus)}
+                          {getPaymentStatusLabel(paymentStatus)}
                         </span>
                       </div>
                     )}
+
+                  {booking.payment && (
+                    <div>
+                      <CreditCard size={18} />
+                      <span>
+                        {getPaymentMethodLabel(
+                          booking.payment.paymentMethod,
+                        )}
+                        {' · '}Payment #{booking.payment.id}
+                        {' · '}{formatPrice(booking.payment.amount)}
+                      </span>
+                    </div>
+                  )}
+
+                  {booking.payment?.paidAt && (
+                    <div>
+                      <CalendarDays size={18} />
+                      <span>
+                        Thanh toán lúc:{' '}
+                        {formatDateTime(booking.payment.paidAt)}
+                      </span>
+                    </div>
+                  )}
+
+                  <div>
+                    <CalendarDays size={18} />
+                    <span>
+                      Đặt lúc: {formatDateTime(booking.createdAt)}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="booking-card-footer">
@@ -399,7 +602,39 @@ export default function BookingHistoryPage() {
                   </span>
 
                   <div className="booking-actions">
+                    {booking.status === 'PENDING' &&
+                      paymentStatus !== 'SUCCESS' && !pendingVnpay && (
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        disabled={
+                          Number(cancellingBookingId) ===
+                          Number(booking.id)
+                        }
+                        onClick={() =>
+                          handleCancelBooking(booking.id)
+                        }
+                      >
+                        <XCircle size={16} />
+                        {Number(cancellingBookingId) ===
+                        Number(booking.id)
+                          ? 'Đang hủy...'
+                          : 'Hủy đặt chỗ'}
+                      </button>
+                    )}
+
+                    {booking.status === 'PENDING' && pendingVnpay && (
+                      <span className="booking-action-reason">Thanh toán VNPay đang chờ xác minh; chưa thể hủy booking.</span>
+                    )}
+
+                    {booking.status === 'CONFIRMED' && (
+                      <span className="booking-action-reason">
+                        Chưa hỗ trợ hủy booking đã xác nhận vì chưa có quy trình hoàn tiền.
+                      </span>
+                    )}
+
                     {booking.status === 'COMPLETED' &&
+                      reviewLookupAvailable &&
                       !reviewedBookingIds.has(
                         Number(booking.id),
                       ) && (
@@ -419,8 +654,7 @@ export default function BookingHistoryPage() {
                       </button>
                     )}
 
-                    {booking.status ===
-                      'PENDING' && (
+                    {canPay && (
                       <Link
                         to={`/payment/${booking.id}`}
                         className="primary-button"
@@ -429,6 +663,30 @@ export default function BookingHistoryPage() {
                         <ArrowRight size={16} />
                       </Link>
                     )}
+
+                    {booking.status === 'PENDING' &&
+                      paymentStatus !== 'SUCCESS' &&
+                      departurePaymentState === 'past' && (
+                        <span className="error-message">
+                          Lịch khởi hành đã qua, không thể thanh toán.
+                        </span>
+                      )}
+
+                    {booking.status === 'PENDING' &&
+                      paymentStatus !== 'SUCCESS' &&
+                      departurePaymentState === 'missing' && (
+                        <span className="error-message">
+                          Thiếu ngày khởi hành, không thể thanh toán.
+                        </span>
+                      )}
+
+                    {booking.status === 'PENDING' &&
+                      paymentStatus !== 'SUCCESS' &&
+                      departurePaymentState === 'invalid' && (
+                        <span className="error-message">
+                          Ngày khởi hành không hợp lệ, không thể thanh toán.
+                        </span>
+                      )}
 
                     <Link
                       to={`/payment/${booking.id}`}
@@ -444,24 +702,22 @@ export default function BookingHistoryPage() {
                     <h3>Đánh giá tour</h3>
 
                     <div className="review-rating">
-                      <label htmlFor={`rating-${booking.id}`}>
-                        Số sao
-                      </label>
-
-                      <select
-                        id={`rating-${booking.id}`}
-                        value={reviewRating}
-                        onChange={(event) =>
-                          setReviewRating(Number(event.target.value))
-                        }
-                        disabled={reviewLoading}
-                      >
-                        <option value={5}>5 sao</option>
-                        <option value={4}>4 sao</option>
-                        <option value={3}>3 sao</option>
-                        <option value={2}>2 sao</option>
-                        <option value={1}>1 sao</option>
-                      </select>
+                      <span className="review-field-label">Mức đánh giá <strong>{reviewRating}/5</strong></span>
+                      <div className="review-star-picker" role="radiogroup" aria-label="Chọn mức đánh giá">
+                        {[1, 2, 3, 4, 5].map((rating) => (
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={reviewRating === rating}
+                            aria-label={`${rating} sao`}
+                            key={rating}
+                            disabled={reviewLoading}
+                            onClick={() => setReviewRating(rating)}
+                          >
+                            <Star size={28} fill={rating <= reviewRating ? 'currentColor' : 'none'} />
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
                     <div className="review-comment">
@@ -479,7 +735,9 @@ export default function BookingHistoryPage() {
                         maxLength={5000}
                         rows={4}
                         disabled={reviewLoading}
+                        required
                       />
+                      <small>{reviewComment.length}/5000 ký tự</small>
                     </div>
 
                     {reviewError && (
@@ -516,8 +774,9 @@ export default function BookingHistoryPage() {
                     </div>
                   </div>
                 )}
-              </article>
-            ))}
+                </article>
+              );
+            })}
             </div>
           )}
         </>

@@ -1,17 +1,18 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
-  CreditCard,
   Landmark,
+  LockKeyhole,
   LoaderCircle,
-  QrCode,
+  RefreshCw,
 } from 'lucide-react';
 import { getBookingApi } from '../../api/bookings.api';
 import {
-  createPaymentApi,
-  simulatePaymentApi,
+  createVnpayPaymentApi,
+  reconcileVnpayPaymentApi,
 } from '../../api/payments.api';
 import './customer-pages.css';
 
@@ -26,9 +27,43 @@ function formatDate(value) {
     return null;
   }
 
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Ngày không hợp lệ';
+  }
+
   return new Intl.DateTimeFormat('vi-VN', {
     dateStyle: 'medium',
-  }).format(new Date(value));
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(date);
+}
+
+function getDeparturePaymentState(departureDate) {
+  if (!departureDate) {
+    return 'missing';
+  }
+
+  const departureTime = new Date(departureDate).getTime();
+
+  if (Number.isNaN(departureTime)) {
+    return 'invalid';
+  }
+
+  return departureTime > Date.now() ? 'future' : 'past';
+}
+
+function getDeparturePaymentError(departureState) {
+  switch (departureState) {
+    case 'past':
+      return 'Lịch khởi hành đã qua, không thể thanh toán.';
+    case 'invalid':
+      return 'Ngày khởi hành không hợp lệ, không thể thanh toán.';
+    case 'missing':
+      return 'Không xác minh được ngày khởi hành, không thể thanh toán.';
+    default:
+      return '';
+  }
 }
 
 function formatBookingStatus(status) {
@@ -53,39 +88,28 @@ function formatPaymentStatus(status) {
   return statusMap[status] || status || 'Chưa có dữ liệu thanh toán';
 }
 
-const paymentMethods = [
-  {
-    id: 'vnpay',
-    label: 'VNPay Demo',
-    description: 'Mô phỏng thanh toán qua VNPay.',
-    Icon: CreditCard,
-  },
-  {
-    id: 'qr',
-    label: 'QR Demo',
-    description: 'Mô phỏng thanh toán bằng mã QR.',
-    Icon: QrCode,
-  },
-  {
-    id: 'bank-transfer',
-    label: 'Bank Transfer Simulation',
-    description: 'Mô phỏng chuyển khoản ngân hàng.',
-    Icon: Landmark,
-  },
-];
+function formatPaymentMethod(method) {
+  const methods = {
+    VNPAY: 'VNPay Sandbox',
+    SIMULATED: 'Thanh toán mô phỏng (SIMULATED)',
+  };
+
+  return methods[method] || method;
+}
 
 export default function PaymentPage() {
   const { bookingId } = useParams();
-  const location = useLocation();
-  const paymentContext = location.state || {};
+  const [searchParams] = useSearchParams();
+  const vnpayReturn = searchParams.get('vnpay');
 
   const [booking, setBooking] = useState(null);
   const [payment, setPayment] = useState(null);
-  const [selectedMethod, setSelectedMethod] = useState('vnpay');
-
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
+  const [verificationMessage, setVerificationMessage] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const autoReconciledPaymentRef = useRef(null);
   const success = payment?.status === 'SUCCESS';
 
   useEffect(() => {
@@ -105,6 +129,7 @@ export default function PaymentPage() {
         const bookingData =
           response?.booking || response;
         setBooking(bookingData);
+        setPayment(bookingData?.payment || null);
 
       } catch (requestError) {
         if (cancelled) {
@@ -127,10 +152,66 @@ export default function PaymentPage() {
     return () => {
       cancelled = true;
     };
-  }, [bookingId]);
+  }, [bookingId, reloadKey]);
+
+  useEffect(() => {
+    if (
+      payment?.status !== 'PENDING' ||
+      payment?.paymentMethod !== 'VNPAY' ||
+      autoReconciledPaymentRef.current === payment.id
+    ) {
+      return undefined;
+    }
+
+    autoReconciledPaymentRef.current = payment.id;
+    let cancelled = false;
+    const reconcileAfterReturn = async () => {
+      setProcessing(true);
+      setError('');
+      setVerificationMessage('Đang xác minh thanh toán với VNPay...');
+
+      try {
+        const result = await reconcileVnpayPaymentApi(payment.id);
+        if (cancelled) return;
+        setVerificationMessage(result?.payment?.status === 'SUCCESS' ? '' : 'Thanh toán chưa có kết quả cuối. Vui lòng thử lại sau 5 phút.');
+      } catch (requestError) {
+        if (cancelled) return;
+        setVerificationMessage(requestError.response?.status === 429
+          ? 'Vừa đối soát thanh toán. Vui lòng thử lại sau 5 phút.'
+          : 'Chưa thể xác minh thanh toán. Giao dịch vẫn được giữ để đối soát lại sau.');
+      } finally {
+        if (!cancelled) {
+          setProcessing(false);
+          setReloadKey((value) => value + 1);
+        }
+      }
+    };
+
+    reconcileAfterReturn();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [payment?.id, payment?.paymentMethod, payment?.status]);
 
   const handlePayment = async () => {
     if (!booking || processing) {
+      return;
+    }
+
+    if (booking.status !== 'PENDING') {
+      setError('Booking này không còn ở trạng thái chờ thanh toán.');
+      return;
+    }
+
+    const departureState = getDeparturePaymentState(
+      booking.departureDate,
+    );
+    const departureError =
+      getDeparturePaymentError(departureState);
+
+    if (departureError) {
+      setError(departureError);
       return;
     }
 
@@ -138,7 +219,7 @@ export default function PaymentPage() {
       setProcessing(true);
       setError('');
 
-      const paymentResponse = await createPaymentApi({
+      const paymentResponse = await createVnpayPaymentApi({
         bookingId: Number(booking.id),
       });
 
@@ -148,34 +229,12 @@ export default function PaymentPage() {
 
       setPayment(createdPayment);
 
-      const paymentId = createdPayment?.id;
-
-      if (!paymentId) {
+      if (!createdPayment?.id || !paymentResponse?.paymentUrl) {
         throw new Error(
-          'Không nhận được payment id từ backend.',
+          'Không nhận được URL thanh toán VNPay từ backend.',
         );
       }
-
-      const simulatedResponse =
-        await simulatePaymentApi(
-          paymentId,
-          'SUCCESS',
-        );
-
-      const simulatedPayment =
-        simulatedResponse?.payment ||
-        simulatedResponse;
-
-      setPayment(simulatedPayment);
-
-      const refreshedBookingResponse =
-        await getBookingApi(booking.id);
-
-      const refreshedBooking =
-        refreshedBookingResponse?.booking ||
-        refreshedBookingResponse;
-      setBooking(refreshedBooking);
-      setBooking(refreshedBooking);
+      window.location.assign(paymentResponse.paymentUrl);
 
     } catch (requestError) {
       setError(
@@ -188,11 +247,39 @@ export default function PaymentPage() {
     }
   };
 
+  const handleReconcile = async () => {
+    if (!payment?.id || processing) return;
+    try {
+      setProcessing(true);
+      setError('');
+      setVerificationMessage('Đang xác minh thanh toán với VNPay...');
+      const result = await reconcileVnpayPaymentApi(payment.id);
+      if (result?.payment) {
+        setPayment(result.payment);
+      }
+      setVerificationMessage(
+        result?.payment?.status === 'SUCCESS'
+          ? ''
+          : 'Thanh toán chưa có kết quả cuối. Bạn có thể đối soát lại sau.',
+      );
+      setReloadKey((value) => value + 1);
+    } catch (requestError) {
+      setVerificationMessage(
+        requestError.response?.data?.message === 'VNPay returned an incomplete QueryDR response.'
+          ? 'VNPay trả về thông tin đối soát chưa đầy đủ. Thanh toán vẫn đang chờ xác minh; vui lòng liên hệ người quản trị.'
+          : requestError.response?.data?.message ||
+          'Chưa thể xác minh thanh toán. Giao dịch vẫn được giữ để đối soát lại.',
+      );
+    } finally {
+      setProcessing(false);
+    }
+  };
+
   if (loading) {
     return (
-      <main className="page-container">
-        <div className="page-loading">
-          Đang tải thông tin thanh toán...
+      <main className="page-container payment-page">
+        <div className="payment-skeleton" aria-label="Đang tải thông tin thanh toán">
+          <span /><span /><span /><span />
         </div>
       </main>
     );
@@ -204,6 +291,10 @@ export default function PaymentPage() {
         <div className="error-state">
           <h1>Không thể tải booking</h1>
           <p>{error}</p>
+
+          <button type="button" className="secondary-button" onClick={() => setReloadKey((value) => value + 1)}>
+            <RefreshCw size={16} /> Thử lại
+          </button>
 
           <Link to="/my-bookings">
             Xem lịch sử booking
@@ -224,32 +315,54 @@ export default function PaymentPage() {
   }
 
   const unavailableValue = 'Chưa có trong dữ liệu booking';
-  const tourName = paymentContext.tourTitle || unavailableValue;
-  const companyName = paymentContext.companyName || unavailableValue;
+  const tourName = booking.tourTitle || unavailableValue;
+  const companyName = booking.companyName || unavailableValue;
   const departureDate =
-    formatDate(paymentContext.departureDate) || unavailableValue;
+    formatDate(booking.departureDate) || unavailableValue;
+  const departurePaymentState =
+    getDeparturePaymentState(booking.departureDate);
+  const departurePaymentError =
+    booking.status === 'PENDING'
+      ? getDeparturePaymentError(departurePaymentState)
+      : '';
   const bookingDetails = [
     { label: 'Tour', value: tourName },
     { label: 'Công ty', value: companyName },
     { label: 'Ngày khởi hành', value: departureDate },
     { label: 'Số khách', value: booking.guestCount },
     { label: 'Tổng tiền', value: formatPrice(booking.totalAmount) },
-    { label: 'Tiền đặt cọc', value: 'API chưa hỗ trợ' },
+    { label: 'Ngày tạo booking', value: formatDate(booking.createdAt) },
   ];
   const paymentSucceeded = payment?.status === 'SUCCESS';
   const amountPaid = payment
     ? formatPrice(paymentSucceeded ? payment.amount : 0)
     : 'Chưa có dữ liệu thanh toán';
+  const paymentMethod = payment?.paymentMethod
+    ? formatPaymentMethod(payment.paymentMethod)
+    : unavailableValue;
+  const paidAt = formatDate(payment?.paidAt) || unavailableValue;
+  const paymentStatusClass = payment?.status
+    ? `payment-state-${payment.status.toLowerCase()}`
+    : 'payment-state-empty';
 
   return (
     <main className="page-container payment-page">
-      <Link
-        to="/my-bookings"
-        className="back-link"
-      >
-        <ArrowLeft size={18} />
-        Lịch sử booking
-      </Link>
+      <nav className="booking-breadcrumb" aria-label="Đường dẫn">
+        <Link to="/my-bookings"><ArrowLeft size={15} /> Lịch sử booking</Link><span>/</span>
+        <span aria-current="page">Thanh toán booking #{booking.id}</span>
+      </nav>
+
+      <div className="booking-progress" aria-label="Tiến trình đặt tour">
+        <div className="is-complete"><span>1</span><strong>Chọn tour</strong></div><i />
+        <div className="is-complete"><span>2</span><strong>Thông tin đặt chỗ</strong></div><i />
+        <div className="is-active"><span>3</span><strong>Thanh toán</strong></div>
+      </div>
+
+      {booking.historicalDataSource === 'LEGACY_LIVE' && (
+        <p className="historical-data-note historical-data-note--page">
+          Booking cũ: tên tour, công ty và ngày khởi hành đang được tham chiếu từ dữ liệu hiện tại.
+        </p>
+      )}
 
       <div className="payment-layout">
         <section className="payment-main">
@@ -272,9 +385,7 @@ export default function PaymentPage() {
                   <strong>#{booking.id}</strong>
                 </div>
 
-                {bookingDetails
-                  .filter(({ label }) => label !== 'Tiền đặt cọc')
-                  .map(({ label, value }) => (
+                {bookingDetails.map(({ label, value }) => (
                     <div
                       className="payment-success-status"
                       key={label}
@@ -287,6 +398,16 @@ export default function PaymentPage() {
                 <div className="payment-success-status">
                   <span>Số tiền đã trả</span>
                   <strong>{amountPaid}</strong>
+                </div>
+
+                <div className="payment-success-status">
+                  <span>Phương thức thanh toán</span>
+                  <strong>{paymentMethod}</strong>
+                </div>
+
+                <div className="payment-success-status">
+                  <span>Ngày thanh toán</span>
+                  <strong>{paidAt}</strong>
                 </div>
 
                 <div className="payment-success-status">
@@ -310,7 +431,7 @@ export default function PaymentPage() {
                 to="/my-bookings"
                 className="primary-button"
               >
-                View Booking
+                Xem đặt chỗ của tôi <ArrowRight size={17} />
               </Link>
             </div>
           ) : booking.status === 'CONFIRMED' ? (
@@ -339,7 +460,33 @@ export default function PaymentPage() {
                 to="/my-bookings"
                 className="primary-button"
               >
-                View Booking
+                Xem lịch sử booking
+              </Link>
+            </div>
+          ) : departurePaymentError && !(payment?.paymentMethod === 'VNPAY' && payment?.status === 'PENDING') ? (
+            <div className="payment-unverified">
+              <h1>Không thể thanh toán booking</h1>
+              <p>{departurePaymentError}</p>
+
+              <Link
+                to="/my-bookings"
+                className="primary-button"
+              >
+                Xem lịch sử booking
+              </Link>
+            </div>
+          ) : booking.status !== 'PENDING' ? (
+            <div className="payment-unverified">
+              <h1>Booking không thể thanh toán</h1>
+              <p>
+                Booking này không còn ở trạng thái chờ thanh toán.
+              </p>
+
+              <Link
+                to="/my-bookings"
+                className="primary-button"
+              >
+                Xem lịch sử booking
               </Link>
             </div>
           ) : (
@@ -358,48 +505,74 @@ export default function PaymentPage() {
               </div>
 
               {error && (
-                <div className="form-error">
+                <div className="form-error" role="alert">
                   {error}
+                </div>
+              )}
+
+              {payment && (
+                <div className={`payment-state-banner ${paymentStatusClass}`} role="status">
+                  <span>Trạng thái thanh toán</span>
+                  <strong>{formatPaymentStatus(payment.status)}</strong>
+                  {payment.status === 'FAILED' && (
+                    <small>Giao dịch trước chưa thành công. Bạn có thể bắt đầu lại khi booking vẫn còn hợp lệ.</small>
+                  )}
+                  {payment.status === 'CANCELLED' && (
+                    <small>Giao dịch trước đã hủy. Booking chưa được ghi nhận là đã thanh toán.</small>
+                  )}
+                </div>
+              )}
+
+              {vnpayReturn === 'pending-confirmation' && (
+                <div className="payment-demo-note" role="status">
+                  <RefreshCw size={15} className="spin" />
+                  VNPay đã chuyển bạn về STS. Hệ thống đang chờ IPN xác nhận từ backend.
+                </div>
+              )}
+
+              {vnpayReturn === 'failed' && payment?.status === 'PENDING' && (
+                <div className="payment-demo-note" role="status">
+                  Kết quả trả về chưa được dùng để kết luận giao dịch. STS đang xác minh lại với VNPay.
+                </div>
+              )}
+
+              {verificationMessage && (
+                <div className="payment-demo-note" role="status">
+                  <RefreshCw size={15} className={processing ? 'spin' : ''} />
+                  {verificationMessage}
                 </div>
               )}
 
               <div className="payment-method-section">
                 <h2>Phương thức thanh toán</h2>
-
                 <div className="payment-method-options">
-                  {paymentMethods.map(({ id, label, description, Icon }) => (
-                    <label
-                      className={`payment-method-option ${
-                        selectedMethod === id ? 'selected' : ''
-                      }`}
-                      key={id}
-                    >
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value={id}
-                        checked={selectedMethod === id}
-                        onChange={() => setSelectedMethod(id)}
-                        disabled={processing}
-                      />
-                      <span className="payment-method-icon">
-                        <Icon size={22} />
-                      </span>
-                      <span className="payment-method-copy">
-                        <strong>{label}</strong>
-                        <span>{description}</span>
-                      </span>
-                    </label>
-                  ))}
+                  <div className="payment-method-option selected" role="status">
+                    <input type="radio" checked readOnly aria-label="VNPay Sandbox" />
+                    <span className="payment-method-icon"><Landmark size={22} /></span>
+                    <span className="payment-method-copy">
+                      <strong>VNPay Sandbox</strong>
+                      <span>Thanh toán bằng tài khoản hoặc thẻ test chính thức của VNPay.</span>
+                    </span>
+                  </div>
                 </div>
-
-                <p className="payment-demo-note">
-                  Các lựa chọn chỉ minh họa giao diện. Backend hiện xử lý mọi
-                  lựa chọn bằng phương thức thanh toán mô phỏng.
-                </p>
+                <p className="payment-demo-note payment-sandbox-note"><LockKeyhole size={15} /> Đây là môi trường thử nghiệm. Sandbox không chuyển tiền thật; trạng thái thành công chỉ hiển thị sau khi backend xác minh với VNPay.</p>
               </div>
 
-              <button
+              {payment?.status === 'PENDING' && payment?.paymentMethod === 'VNPAY' ? (
+                <div className="payment-unverified" role="status">
+                  <h2>Giao dịch đang đối soát</h2>
+                  <p>STS đã ghi nhận Payment #{payment.id}. Không tạo thêm giao dịch trong khi VNPay đang được xác minh.</p>
+                  {error && <div className="form-error">{error}</div>}
+                  <button
+                    type="button"
+                    className="primary-button payment-button"
+                    onClick={handleReconcile}
+                    disabled={processing}
+                  >
+                    {processing ? <><LoaderCircle size={18} className="spin" /> Đang đối soát...</> : <><RefreshCw size={18} /> Đối soát lại với VNPay</>}
+                  </button>
+                </div>
+              ) : <button
                 type="button"
                 className="primary-button payment-button"
                 onClick={handlePayment}
@@ -411,18 +584,21 @@ export default function PaymentPage() {
                       size={18}
                       className="spin"
                     />
-                    Processing...
+                    Đang chuyển đến VNPay...
                   </>
                 ) : (
-                  `Pay Now — ${formatPrice(booking.totalAmount)}`
+                  `Thanh toán qua VNPay — ${formatPrice(booking.totalAmount)}`
                 )}
-              </button>
+              </button>}
             </>
           )}
         </section>
 
         <aside className="payment-summary">
-          <h2>{success ? 'Booking Summary' : 'Summary'}</h2>
+          <div className="payment-summary-heading">
+            <span>BOOKING #{booking.id}</span>
+            <h2>Tóm tắt thanh toán</h2>
+          </div>
 
           <div className="summary-row">
             <span>Mã booking</span>
@@ -447,7 +623,7 @@ export default function PaymentPage() {
           </div>
 
           {payment && (
-            <div className="summary-payment">
+            <div className={`summary-payment ${paymentStatusClass}`}>
               <span>Trạng thái thanh toán</span>
               <strong>{formatPaymentStatus(payment.status)}</strong>
             </div>
@@ -457,6 +633,20 @@ export default function PaymentPage() {
             <div className="summary-payment">
               <span>Payment ID</span>
               <strong>#{payment.id}</strong>
+            </div>
+          )}
+
+          {payment && (
+            <div className="summary-payment">
+              <span>Phương thức thanh toán</span>
+              <strong>{paymentMethod}</strong>
+            </div>
+          )}
+
+          {payment?.paidAt && (
+            <div className="summary-payment">
+              <span>Ngày thanh toán</span>
+              <strong>{paidAt}</strong>
             </div>
           )}
         </aside>

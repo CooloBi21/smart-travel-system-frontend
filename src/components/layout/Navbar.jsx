@@ -8,9 +8,10 @@ import {
   Compass,
 
   LogOut,
-
+  Menu,
   Sparkles,
   User,
+  X,
 } from 'lucide-react';
 
 import { useAuth } from '../../context/useAuth';
@@ -23,6 +24,7 @@ export default function Navbar() {
   const navigate = useNavigate();
 
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const accountMenuRef = useRef(null);
 
   useEffect(() => {
@@ -52,6 +54,7 @@ export default function Navbar() {
 
   const handleLogout = () => {
     setAccountMenuOpen(false);
+    setMobileMenuOpen(false);
     logout();
     navigate('/');
   };
@@ -69,19 +72,33 @@ export default function Navbar() {
           <span>Smart Travel</span>
         </Link>
 
-        <nav className="navbar-links">
-          <Link to="/">Trang chủ</Link>
+        <button
+          type="button"
+          className="navbar-mobile-toggle"
+          aria-label={mobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="customer-navigation"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
 
-          <Link to="/explore">Khám phá</Link>
+        <nav
+          className={`navbar-links ${mobileMenuOpen ? 'is-open' : ''}`}
+          id="customer-navigation"
+        >
+          <Link to="/" onClick={() => setMobileMenuOpen(false)}>Trang chủ</Link>
+
+          <Link to="/explore" onClick={() => setMobileMenuOpen(false)}>Khám phá</Link>
 
           {isCustomer && (
             <>
-              <Link to="/recommendations">
+              <Link to="/recommendations" onClick={() => setMobileMenuOpen(false)}>
                 <Sparkles size={16} />
                 Gợi ý cho bạn
               </Link>
 
-              <Link to="/my-bookings">
+              <Link to="/my-bookings" onClick={() => setMobileMenuOpen(false)}>
                 <CalendarCheck size={16} />
                 Đặt chỗ của tôi
               </Link>

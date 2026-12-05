@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Edit3,
   MessageSquare,
+  RefreshCw,
   Star,
 } from 'lucide-react';
 
@@ -28,6 +29,7 @@ function formatDate(value) {
   return date.toLocaleString('vi-VN', {
     dateStyle: 'medium',
     timeStyle: 'short',
+    timeZone: 'Asia/Ho_Chi_Minh',
   });
 }
 
@@ -86,6 +88,7 @@ export default function ReviewsPage() {
   const [savingReviewId, setSavingReviewId] = useState(null);
   const [actionError, setActionError] = useState('');
   const [actionSuccess, setActionSuccess] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -127,7 +130,7 @@ export default function ReviewsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const beginEditing = (review) => {
     setEditingReviewId(review.id);
@@ -219,8 +222,8 @@ export default function ReviewsPage() {
       )}
 
       {loading && (
-        <div className="state-message" role="status">
-          Đang tải đánh giá...
+        <div className="reviews-skeleton" role="status" aria-label="Đang tải đánh giá">
+          <span /><span />
         </div>
       )}
 
@@ -228,6 +231,9 @@ export default function ReviewsPage() {
         <div className="error-state" role="alert">
           <h2>Không thể tải đánh giá</h2>
           <p>{error}</p>
+          <button type="button" className="secondary-button" onClick={() => setReloadKey((value) => value + 1)}>
+            <RefreshCw size={16} /> Thử lại
+          </button>
         </div>
       )}
 
@@ -314,23 +320,22 @@ export default function ReviewsPage() {
                     <h3>Chỉnh sửa đánh giá</h3>
 
                     <div className="review-rating">
-                      <label htmlFor={`review-rating-${review.id}`}>
-                        Số sao
-                      </label>
-                      <select
-                        id={`review-rating-${review.id}`}
-                        value={editRating}
-                        onChange={(event) =>
-                          setEditRating(Number(event.target.value))
-                        }
-                        disabled={isSaving}
-                      >
-                        {[5, 4, 3, 2, 1].map((rating) => (
-                          <option key={rating} value={rating}>
-                            {rating} sao
-                          </option>
+                      <span className="review-field-label">Mức đánh giá <strong>{editRating}/5</strong></span>
+                      <div className="review-star-picker" role="radiogroup" aria-label="Chọn mức đánh giá">
+                        {[1, 2, 3, 4, 5].map((rating) => (
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={editRating === rating}
+                            aria-label={`${rating} sao`}
+                            key={rating}
+                            disabled={isSaving}
+                            onClick={() => setEditRating(rating)}
+                          >
+                            <Star size={28} fill={rating <= editRating ? 'currentColor' : 'none'} />
+                          </button>
                         ))}
-                      </select>
+                      </div>
                     </div>
 
                     <div className="review-comment">
@@ -346,7 +351,10 @@ export default function ReviewsPage() {
                         maxLength={5000}
                         rows={4}
                         disabled={isSaving}
+                        required
+                        aria-describedby={`review-comment-count-${review.id}`}
                       />
+                      <small id={`review-comment-count-${review.id}`}>{editComment.length}/5000 ký tự</small>
                     </div>
 
                     <div className="booking-actions">

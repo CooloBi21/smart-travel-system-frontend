@@ -34,7 +34,7 @@ export default function CategoriesPage() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [actionLoading, setActionLoading] = useState(false);
+  const [actionLoading, setActionLoading] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -99,6 +99,24 @@ export default function CategoriesPage() {
     setError('');
   };
 
+  useEffect(() => {
+    if (!isFormOpen) {
+      return undefined;
+    }
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape' && !actionLoading) {
+        setIsFormOpen(false);
+        setEditingCategory(null);
+        setForm(EMPTY_FORM);
+        setError('');
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [actionLoading, isFormOpen]);
+
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -123,7 +141,7 @@ export default function CategoriesPage() {
     }
 
     try {
-      setActionLoading(true);
+      setActionLoading('form');
       setError('');
       setSuccessMessage('');
 
@@ -137,7 +155,9 @@ export default function CategoriesPage() {
       }
 
       const savedAction = editingCategory ? 'đã được cập nhật' : 'đã được tạo';
-      closeForm();
+      setIsFormOpen(false);
+      setEditingCategory(null);
+      setForm(EMPTY_FORM);
       setSuccessMessage(`Danh mục ${savedAction} thành công.`);
       await loadCategories();
     } catch (err) {
@@ -147,13 +167,22 @@ export default function CategoriesPage() {
           'Không thể lưu danh mục.',
       );
     } finally {
-      setActionLoading(false);
+      setActionLoading('');
     }
   };
 
   const handleToggleStatus = async (category) => {
+    const nextAction = category.isActive ? 'tắt' : 'kích hoạt';
+    const confirmed = window.confirm(
+      `Bạn có chắc muốn ${nextAction} danh mục "${category.name}"?`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
     try {
-      setActionLoading(true);
+      setActionLoading(`status-${category.id}`);
       setError('');
       setSuccessMessage('');
 
@@ -175,7 +204,7 @@ export default function CategoriesPage() {
           'Không thể cập nhật trạng thái danh mục.',
       );
     } finally {
-      setActionLoading(false);
+      setActionLoading('');
     }
   };
 
@@ -258,7 +287,7 @@ export default function CategoriesPage() {
         </div>
       )}
 
-      <section className="platform-placeholder-card">
+      <section className="platform-placeholder-card platform-categories-card">
         <div className="platform-placeholder-icon">
           <FolderTree size={24} />
         </div>
@@ -365,23 +394,23 @@ export default function CategoriesPage() {
               <tbody>
                 {filteredCategories.map((category) => (
                   <tr key={category.id}>
-                    <td>
+                    <td data-label="Mã">
                       <span className="platform-category-code">
                         {category.code}
                       </span>
                     </td>
 
-                    <td>
+                    <td data-label="Tên danh mục">
                       <strong className="platform-category-name">
                         {category.name}
                       </strong>
                     </td>
 
-                    <td className="platform-category-description">
+                    <td className="platform-category-description" data-label="Mô tả">
                       {category.description || '—'}
                     </td>
 
-                    <td>
+                    <td data-label="Trạng thái">
                       <span
                         className={
                           category.isActive
@@ -395,7 +424,7 @@ export default function CategoriesPage() {
                       </span>
                     </td>
 
-                    <td>
+                    <td data-label="Thao tác">
                       <div className="platform-table-actions">
                         <button
                           type="button"
@@ -403,7 +432,7 @@ export default function CategoriesPage() {
                           onClick={() =>
                             openEditForm(category)
                           }
-                          disabled={actionLoading}
+                          disabled={Boolean(actionLoading)}
                         >
                           <Edit3 size={16} />
                           Sửa
@@ -415,9 +444,9 @@ export default function CategoriesPage() {
                           onClick={() =>
                             handleToggleStatus(category)
                           }
-                          disabled={actionLoading}
+                          disabled={Boolean(actionLoading)}
                         >
-                          {actionLoading ? (
+                          {actionLoading === `status-${category.id}` ? (
                             <RefreshCw
                               size={16}
                               className="platform-spin"
@@ -426,7 +455,7 @@ export default function CategoriesPage() {
                             <Power size={16} />
                           )}
 
-                          {actionLoading
+                          {actionLoading === `status-${category.id}`
                             ? 'Đang xử lý...'
                             : category.isActive
                               ? 'Tắt'
@@ -443,8 +472,20 @@ export default function CategoriesPage() {
       </section>
 
       {isFormOpen && (
-        <div className="platform-modal-backdrop">
-          <div className="platform-modal">
+        <div
+          className="platform-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeForm();
+            }
+          }}
+        >
+          <div
+            className="platform-modal platform-category-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="category-form-title"
+          >
             <div className="platform-modal-header">
               <div>
                 <span className="platform-page-eyebrow">
@@ -453,7 +494,7 @@ export default function CategoriesPage() {
                     : 'CREATE CATEGORY'}
                 </span>
 
-                <h2>
+                <h2 id="category-form-title">
                   {editingCategory
                     ? 'Chỉnh sửa danh mục'
                     : 'Thêm danh mục'}
@@ -464,7 +505,8 @@ export default function CategoriesPage() {
                 type="button"
                 className="platform-modal-close"
                 onClick={closeForm}
-                disabled={actionLoading}
+                disabled={Boolean(actionLoading)}
+                aria-label="Đóng biểu mẫu danh mục"
               >
                 <X size={20} />
               </button>
@@ -473,6 +515,7 @@ export default function CategoriesPage() {
             <form
               className="platform-form"
               onSubmit={handleSubmit}
+              aria-busy={Boolean(actionLoading)}
             >
               <label>
                 <span>Mã danh mục</span>
@@ -483,7 +526,9 @@ export default function CategoriesPage() {
                   onChange={handleChange}
                   maxLength={50}
                   placeholder="Ví dụ: BEACH"
-                  disabled={actionLoading}
+                  disabled={Boolean(actionLoading)}
+                  required
+                  autoFocus
                 />
               </label>
 
@@ -496,7 +541,8 @@ export default function CategoriesPage() {
                   onChange={handleChange}
                   maxLength={150}
                   placeholder="Ví dụ: Du lịch biển"
-                  disabled={actionLoading}
+                  disabled={Boolean(actionLoading)}
+                  required
                 />
               </label>
 
@@ -510,7 +556,7 @@ export default function CategoriesPage() {
                   maxLength={500}
                   rows={4}
                   placeholder="Mô tả danh mục..."
-                  disabled={actionLoading}
+                  disabled={Boolean(actionLoading)}
                 />
               </label>
 
@@ -519,7 +565,7 @@ export default function CategoriesPage() {
                   type="button"
                   className="platform-secondary-button"
                   onClick={closeForm}
-                  disabled={actionLoading}
+                  disabled={Boolean(actionLoading)}
                 >
                   Hủy
                 </button>
@@ -527,7 +573,7 @@ export default function CategoriesPage() {
                 <button
                   type="submit"
                   className="platform-primary-button"
-                  disabled={actionLoading}
+                  disabled={Boolean(actionLoading)}
                 >
                   {actionLoading
                     ? 'Đang lưu...'

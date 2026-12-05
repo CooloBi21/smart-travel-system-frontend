@@ -1,80 +1,108 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Compass, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 
 import { getPublicToursApi } from '../../api/tours.api';
 import TourCard from '../../components/tours/TourCard';
 import PageContainer from '../../components/layout/PageContainer';
-
 import './customer-pages.css';
 
+const EMPTY_FILTERS = {
+  company: '',
+  destination: '',
+  category: '',
+  travelStyle: '',
+  duration: '',
+};
+
+const CATEGORY_LABELS = {
+  DAY_TOUR: 'Tour trong ngày',
+  PACKAGE_TOUR: 'Tour trọn gói',
+  CUSTOM_TOUR: 'Tour thiết kế riêng',
+};
+
+const TRAVEL_STYLE_LABELS = {
+  BEACH: 'Biển',
+  CULTURE: 'Văn hóa',
+  EXPLORE: 'Khám phá',
+  RELAX: 'Nghỉ dưỡng',
+  ADVENTURE: 'Phiêu lưu',
+};
+
+const getFilterOptionLabel = (field, value) => {
+  if (field === 'category') return CATEGORY_LABELS[value] || value;
+  if (field === 'travelStyle') return TRAVEL_STYLE_LABELS[value] || value;
+  return value;
+};
+
+const normalizeTours = (response) => {
+  const data = response?.data || response?.tours || response || [];
+  return Array.isArray(data) ? data : [];
+};
+
 export default function ExplorePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [tours, setTours] = useState([]);
-  const [keyword, setKeyword] = useState('');
+  const keyword = searchParams.get('q') || '';
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [destinationFilter, setDestinationFilter] = useState('');
-  const [travelStyleFilter, setTravelStyleFilter] = useState('');
-  const [companyFilter, setCompanyFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const loadTours = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
+      setTours(normalizeTours(await getPublicToursApi()));
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Không thể tải danh sách tour lúc này.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
-
-    const loadTours = async () => {
-      try {
-        setError('');
-        const response =
-          await getPublicToursApi();
-
-        const data =
-          response?.data ||
-          response?.tours ||
-          response ||
-          [];
-
+    getPublicToursApi()
+      .then((response) => {
+        if (!cancelled) setTours(normalizeTours(response));
+      })
+      .catch((requestError) => {
         if (!cancelled) {
-          setTours(Array.isArray(data) ? data : []);
+          setError(requestError.response?.data?.message || 'Không thể tải danh sách tour lúc này.');
         }
-      } catch (requestError) {
-        if (!cancelled) {
-          setError(
-            requestError.response?.data?.message ||
-              'Không thể tải danh sách tour.',
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadTours();
-
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const filterOptions = useMemo(() => {
-    const uniqueValues = (field) =>
-      [...new Set(
-        tours
-          .map((tour) => tour[field])
-          .filter((value) => typeof value === 'string' && value.trim()),
-      )].sort((first, second) => first.localeCompare(second, 'vi'));
+  const setKeyword = (value) => {
+    const next = new URLSearchParams(searchParams);
+    const normalized = value.trimStart();
+    if (normalized) next.set('q', normalized);
+    else next.delete('q');
+    setSearchParams(next, { replace: true });
+  };
+
+  const options = useMemo(() => {
+    const unique = (field) => [...new Set(
+      tours.map((tour) => tour[field]).filter((value) => String(value || '').trim()),
+    )].sort((a, b) => String(a).localeCompare(String(b), 'vi'));
 
     return {
-      destinations: uniqueValues('destinationName'),
-      travelStyles: uniqueValues('travelStyle'),
-      companies: uniqueValues('companyName'),
+      companies: unique('companyName'),
+      destinations: unique('destinationName'),
+      categories: unique('categoryCode'),
+      travelStyles: unique('travelStyle'),
     };
   }, [tours]);
 
   const filteredTours = useMemo(() => {
-    const normalized =
-      keyword.trim().toLowerCase();
-
+    const query = keyword.trim().toLocaleLowerCase('vi');
 
     return tours.filter((tour) => {
       const searchable = [
@@ -84,186 +112,135 @@ export default function ExplorePage() {
         tour.categoryCode,
         tour.companyName,
         tour.travelStyle,
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
+      ].filter(Boolean).join(' ').toLocaleLowerCase('vi');
+      const duration = Number(tour.durationDays);
+      const durationMatches = !filters.duration ||
+        (filters.duration === 'short' && duration <= 3) ||
+        (filters.duration === 'medium' && duration >= 4 && duration <= 6) ||
+        (filters.duration === 'long' && duration >= 7);
 
-      return (
-        (!normalized || searchable.includes(normalized)) &&
-        (!destinationFilter ||
-          tour.destinationName === destinationFilter) &&
-        (!travelStyleFilter ||
-          tour.travelStyle === travelStyleFilter) &&
-        (!companyFilter || tour.companyName === companyFilter)
-      );
+      return (!query || searchable.includes(query)) &&
+        (!filters.company || tour.companyName === filters.company) &&
+        (!filters.destination || tour.destinationName === filters.destination) &&
+        (!filters.category || tour.categoryCode === filters.category) &&
+        (!filters.travelStyle || tour.travelStyle === filters.travelStyle) &&
+        durationMatches;
     });
-  }, [
-    companyFilter,
-    destinationFilter,
-    keyword,
-    tours,
-    travelStyleFilter,
-  ]);
+  }, [filters, keyword, tours]);
 
-  const hasActiveFilters =
-    Boolean(destinationFilter || travelStyleFilter || companyFilter);
-  const activeFilterCount = [
-    destinationFilter,
-    travelStyleFilter,
-    companyFilter,
-  ].filter(Boolean).length;
-
-  const clearFilters = () => {
-    setDestinationFilter('');
-    setTravelStyleFilter('');
-    setCompanyFilter('');
+  const activeFilterCount = Object.values(filters).filter(Boolean).length;
+  const updateFilter = (field, value) => {
+    setFilters((current) => ({ ...current, [field]: value }));
+  };
+  const clearAll = () => {
+    setFilters(EMPTY_FILTERS);
+    setKeyword('');
   };
 
+  const filterControls = (
+    <>
+      <div className="explore-filter-title">
+        <div><SlidersHorizontal size={18} /><strong>Bộ lọc</strong></div>
+        <button type="button" onClick={() => setFiltersOpen(false)} aria-label="Đóng bộ lọc"><X size={19} /></button>
+      </div>
+      {[
+        ['company', 'Doanh nghiệp', options.companies],
+        ['destination', 'Điểm đến', options.destinations],
+        ['category', 'Loại tour', options.categories],
+        ['travelStyle', 'Phong cách', options.travelStyles],
+      ].map(([field, label, values]) => values.length > 0 && (
+        <label className="explore-filter-field" key={field}>
+          <span>{label}</span>
+          <select value={filters[field]} onChange={(event) => updateFilter(field, event.target.value)}>
+            <option value="">Tất cả</option>
+            {values.map((value) => (
+              <option key={value} value={value}>
+                {getFilterOptionLabel(field, value)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+      <label className="explore-filter-field">
+        <span>Thời lượng</span>
+        <select value={filters.duration} onChange={(event) => updateFilter('duration', event.target.value)}>
+          <option value="">Tất cả</option>
+          <option value="short">Tối đa 3 ngày</option>
+          <option value="medium">4 - 6 ngày</option>
+          <option value="long">Từ 7 ngày</option>
+        </select>
+      </label>
+      <button className="explore-reset" type="button" onClick={clearAll} disabled={!keyword && !activeFilterCount}>
+        <RotateCcw size={15} /> Xóa bộ lọc
+      </button>
+    </>
+  );
+
   return (
-    <PageContainer>
-      <section className="explore-header">
-        <div>
-          <span className="section-eyebrow">
-            EXPLORE
-          </span>
+    <PageContainer className="explore-page">
+      <header className="explore-heading">
+        <span className="section-eyebrow">KHÁM PHÁ STS</span>
+        <h1>Tìm hành trình dành cho bạn</h1>
+        <p>Khám phá tour từ các doanh nghiệp đang hoạt động trên nền tảng.</p>
+      </header>
 
-          <h1>Khám phá tour du lịch</h1>
-
-          <p>
-            Tìm hành trình phù hợp với điểm đến
-            và nhu cầu của bạn.
-          </p>
+      <section className="explore-toolbar" aria-label="Tìm kiếm tour">
+        <div className="explore-search">
+          <Search size={20} />
+          <label className="sr-only" htmlFor="explore-search">Tìm kiếm tour</label>
+          <input id="explore-search" value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="Tìm theo tour, điểm đến hoặc doanh nghiệp..." />
+          {keyword && <button type="button" onClick={() => setKeyword('')} aria-label="Xóa từ khóa"><X size={18} /></button>}
         </div>
-      </section>
-
-      <section className="search-panel">
-        <div className="search-input-wrapper">
-          <Search size={19} />
-
-          <input
-            value={keyword}
-            onChange={(event) =>
-              setKeyword(event.target.value)
-            }
-            placeholder="Tìm kiếm tour, điểm đến..."
-          />
-        </div>
-
-        <button
-          type="button"
-          className={`filter-button ${filtersOpen ? 'active' : ''}`}
-          aria-expanded={filtersOpen}
-          aria-controls="tour-filter-options"
-          onClick={() => setFiltersOpen((open) => !open)}
-        >
-          <SlidersHorizontal size={18} />
-          Bộ lọc
-          {hasActiveFilters && (
-            <span className="filter-count">{activeFilterCount}</span>
-          )}
+        <button type="button" className="explore-filter-toggle" onClick={() => setFiltersOpen(true)} aria-expanded={filtersOpen}>
+          <SlidersHorizontal size={18} /> Bộ lọc
+          {activeFilterCount > 0 && <span>{activeFilterCount}</span>}
         </button>
       </section>
 
-      {filtersOpen && (
-        <section
-          className="tour-filter-panel"
-          id="tour-filter-options"
-          aria-label="Bộ lọc tour"
-        >
-          <label>
-            Điểm đến
-            <select
-              value={destinationFilter}
-              onChange={(event) =>
-                setDestinationFilter(event.target.value)
-              }
-            >
-              <option value="">Tất cả điểm đến</option>
-              {filterOptions.destinations.map((destination) => (
-                <option key={destination} value={destination}>
-                  {destination}
-                </option>
-              ))}
-            </select>
-          </label>
+      <div className="explore-layout">
+        <aside className={`explore-filters ${filtersOpen ? 'is-open' : ''}`} aria-label="Bộ lọc tour">{filterControls}</aside>
+        {filtersOpen && <button className="explore-filter-backdrop" type="button" aria-label="Đóng bộ lọc" onClick={() => setFiltersOpen(false)} />}
 
-          <label>
-            Phong cách tour
-            <select
-              value={travelStyleFilter}
-              onChange={(event) =>
-                setTravelStyleFilter(event.target.value)
-              }
-            >
-              <option value="">Tất cả phong cách</option>
-              {filterOptions.travelStyles.map((travelStyle) => (
-                <option key={travelStyle} value={travelStyle}>
-                  {travelStyle}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Công ty
-            <select
-              value={companyFilter}
-              onChange={(event) =>
-                setCompanyFilter(event.target.value)
-              }
-            >
-              <option value="">Tất cả công ty</option>
-              {filterOptions.companies.map((company) => (
-                <option key={company} value={company}>
-                  {company}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <button
-            type="button"
-            className="clear-filters-button"
-            onClick={clearFilters}
-            disabled={!hasActiveFilters}
-          >
-            Xóa bộ lọc
-          </button>
-        </section>
-      )}
-
-      {loading ? (
-        <div className="state-message">
-          Đang tải tour...
-        </div>
-      ) : error ? (
-        <div className="error-state">
-          <h2>Không thể tải danh sách tour</h2>
-          <p>{error}</p>
-        </div>
-      ) : (
-        <>
-          <div className="results-count">
-            {filteredTours.length} tour
-          </div>
-
-          {filteredTours.length === 0 ? (
-            <div className="state-message">
-              Không tìm thấy tour phù hợp.
-            </div>
-          ) : (
-            <div className="tour-grid">
-              {filteredTours.map((tour) => (
-                <TourCard
-                  key={tour.id}
-                  tour={tour}
-                />
-              ))}
+        <section className="explore-results" aria-live="polite">
+          {!loading && !error && (
+            <div className="explore-results-heading">
+              <div>
+                <h2>{keyword ? `Kết quả cho “${keyword}”` : 'Tất cả tour'}</h2>
+                <span>{filteredTours.length} hành trình phù hợp</span>
+              </div>
             </div>
           )}
-        </>
-      )}
+
+          {loading && (
+            <div className="explore-card-list" aria-label="Đang tải tour">
+              {[0, 1, 2].map((item) => <div className="explore-tour-skeleton" key={item} aria-hidden="true"><span /><div><i /><i /><i /></div></div>)}
+            </div>
+          )}
+
+          {!loading && error && (
+            <div className="customer-state customer-state-error" role="alert">
+              <strong>Chưa thể tải danh sách tour</strong>
+              <p>{error}</p>
+              <button type="button" onClick={loadTours}>Thử lại</button>
+            </div>
+          )}
+
+          {!loading && !error && filteredTours.length === 0 && (
+            <div className="customer-state">
+              <Compass size={32} />
+              <strong>Không tìm thấy tour phù hợp</strong>
+              <p>Hãy thử từ khóa khác hoặc xóa bớt bộ lọc.</p>
+              <button type="button" onClick={clearAll}>Xóa bộ lọc</button>
+            </div>
+          )}
+
+          {!loading && !error && filteredTours.length > 0 && (
+            <div className="explore-card-list">
+              {filteredTours.map((tour) => <TourCard key={tour.id} tour={tour} variant="horizontal" />)}
+            </div>
+          )}
+        </section>
+      </div>
     </PageContainer>
   );
 }

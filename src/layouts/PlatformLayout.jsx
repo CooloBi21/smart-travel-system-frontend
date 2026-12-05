@@ -1,13 +1,16 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   Building2,
   Compass,
   LayoutDashboard,
   LogOut,
+  Menu,
   Settings,
   Tags,
   UserRound,
+  X,
 } from 'lucide-react';
 
 import { useAuth } from '../context/useAuth';
@@ -17,22 +20,49 @@ import './platform-layout.css';
 export default function PlatformLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const pageTitle = useMemo(() => {
+    if (location.pathname.startsWith('/platform/companies')) return 'Quản lý doanh nghiệp';
+    if (location.pathname.startsWith('/platform/categories')) return 'Quản lý danh mục';
+    if (location.pathname.startsWith('/platform/analytics')) return 'Phân tích nền tảng';
+    if (location.pathname.startsWith('/platform/settings')) return 'Cài đặt hệ thống';
+    return 'Tổng quan nền tảng';
+  }, [location.pathname]);
 
   const handleLogout = () => {
     logout();
     navigate('/auth');
   };
 
+  useEffect(() => {
+    if (!sidebarOpen) {
+      return undefined;
+    }
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [sidebarOpen]);
+
   return (
     <div className="platform-layout">
-      <aside className="platform-sidebar">
+      <button type="button" className={`platform-sidebar-backdrop${sidebarOpen ? ' visible' : ''}`} aria-label="Đóng menu nền tảng" aria-hidden={!sidebarOpen} tabIndex={sidebarOpen ? 0 : -1} onClick={() => setSidebarOpen(false)} />
+      <aside id="platform-navigation" className={`platform-sidebar${sidebarOpen ? ' open' : ''}`}>
         <div className="platform-sidebar-brand">
-          <Compass size={24} />
+          <span className="platform-sidebar-brand-mark"><Compass size={22} /></span>
 
           <div>
             <strong>Smart Travel</strong>
-            <span>Platform Admin</span>
+            <span>Platform Administration</span>
           </div>
+          <button type="button" className="platform-sidebar-close" aria-label="Đóng menu nền tảng" onClick={() => setSidebarOpen(false)}><X size={20} /></button>
         </div>
 
         <div className="platform-sidebar-section">
@@ -44,6 +74,7 @@ export default function PlatformLayout() {
             <NavLink
               to="/platform"
               end
+              onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 `platform-nav-link${isActive ? ' active' : ''}`
               }
@@ -54,6 +85,7 @@ export default function PlatformLayout() {
 
             <NavLink
               to="/platform/companies"
+              onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 `platform-nav-link${isActive ? ' active' : ''}`
               }
@@ -64,6 +96,7 @@ export default function PlatformLayout() {
 
             <NavLink
               to="/platform/categories"
+              onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 `platform-nav-link${isActive ? ' active' : ''}`
               }
@@ -74,6 +107,7 @@ export default function PlatformLayout() {
 
             <NavLink
               to="/platform/analytics"
+              onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 `platform-nav-link${isActive ? ' active' : ''}`
               }
@@ -84,6 +118,7 @@ export default function PlatformLayout() {
 
             <NavLink
               to="/platform/settings"
+              onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 `platform-nav-link${isActive ? ' active' : ''}`
               }
@@ -129,14 +164,19 @@ export default function PlatformLayout() {
 
       <main className="platform-main">
         <header className="platform-topbar">
+          <button type="button" className="platform-topbar-menu" aria-label="Mở menu nền tảng" aria-controls="platform-navigation" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}><Menu size={21} /></button>
           <div>
             <span className="platform-topbar-eyebrow">
               PLATFORM ADMIN
             </span>
 
             <strong>
-              Quản trị hệ thống Smart Travel
+              {pageTitle}
             </strong>
+          </div>
+          <div className="platform-topbar-account">
+            <span>{(user?.fullName || 'PA').slice(0, 2).toUpperCase()}</span>
+            <div><strong>{user?.fullName || 'Platform Admin'}</strong><small>Platform Administrator</small></div>
           </div>
         </header>
 

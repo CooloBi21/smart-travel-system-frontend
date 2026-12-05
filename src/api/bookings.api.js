@@ -23,6 +23,14 @@ export const createBookingApi = async (payload) => {
   return response.data;
 };
 
+export const cancelMyBookingApi = async (bookingId) => {
+  const response = await API.patch(
+    `/bookings/${bookingId}/cancel`,
+  );
+
+  return response.data;
+};
+
 export const getCompanyBookingsApi = async () => {
   const response = await API.get('/bookings/company');
 

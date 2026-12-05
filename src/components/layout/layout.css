@@ -51,6 +51,19 @@
     flex-shrink: 0;
 }
 
+.navbar-mobile-toggle {
+    display: none;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+}
+
 .navbar-links {
     display: flex;
     align-items: center;
@@ -185,12 +198,46 @@
         width: min(100% - 24px, 1200px);
     }
 
+    .navbar-mobile-toggle {
+        display: inline-flex;
+        margin-left: auto;
+    }
+
     .navbar-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        display: none;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 2px;
+        padding: 10px 16px 16px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .navbar-links.is-open {
+        display: flex;
+    }
+
+    .navbar-links a {
+        width: 100%;
+        padding: 11px 10px;
+        border-radius: 8px;
+    }
+
+    .navbar-links a:hover {
+        background: var(--primary-light);
+    }
+
+    .navbar-links a::after {
         display: none;
     }
 
     .navbar-actions {
-        margin-left: auto;
+        margin-left: 0;
     }
 }
 
@@ -205,6 +252,20 @@
 
     .navbar-user {
         display: none;
+    }
+
+    .navbar-notification-wrapper {
+        display: none;
+    }
+
+    .navbar-account-name,
+    .navbar-account-chevron {
+        display: none;
+    }
+
+    .navbar-account-trigger {
+        padding: 3px;
+        border: 0;
     }
 }
 

@@ -11,6 +11,7 @@ import {
   LoaderCircle,
   RotateCcw,
   Search,
+  X,
   XCircle,
 } from 'lucide-react';
 
@@ -76,6 +77,33 @@ function formatDate(value) {
   }).format(date);
 }
 
+function formatDateOnly(value) {
+  if (!value) {
+    return '—';
+  }
+
+  if (typeof value === 'string') {
+    const calendarDate = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+    if (calendarDate) {
+      return `${calendarDate[3]}/${calendarDate[2]}/${calendarDate[1]}`;
+    }
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+
+  return new Intl.DateTimeFormat('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(date);
+}
+
 function getStatusConfig(status) {
   return (
     STATUS_CONFIG[status] || {
@@ -84,6 +112,10 @@ function getStatusConfig(status) {
       icon: Clock3,
     }
   );
+}
+
+function getPaymentStatusLabel(status) {
+  return status || 'Chưa có thanh toán';
 }
 
 function normalizeBookings(response) {
@@ -253,6 +285,23 @@ export default function BookingsPage() {
       cancelled = true;
     };
   }, [detailBookingId, detailReloadKey]);
+
+  useEffect(() => {
+    if (detailBookingId === null) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setSelectedBooking(null);
+        setDetailBookingId(null);
+        setDetailError('');
+        setActionError('');
+        setActionSuccess('');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [detailBookingId]);
 
   const handleViewBooking = (bookingId) => {
     setSelectedBooking(null);
@@ -469,6 +518,7 @@ export default function BookingsPage() {
                   <th>Tour</th>
                   <th>Số khách</th>
                   <th>Tổng tiền</th>
+                  <th>Thanh toán</th>
                   <th>Trạng thái</th>
                   <th>Ngày tạo</th>
                   <th />
@@ -479,7 +529,7 @@ export default function BookingsPage() {
                 {filteredBookings.length === 0 ? (
                   <tr>
                     <td
-                      colSpan="8"
+                      colSpan="9"
                       className="company-tour-empty"
                     >
                       {bookings.length === 0
@@ -498,13 +548,13 @@ export default function BookingsPage() {
 
                     return (
                       <tr key={booking.id}>
-                        <td>
+                        <td data-label="Booking">
                           <strong>
                             #{booking.id}
                           </strong>
                         </td>
 
-                        <td>
+                        <td data-label="Khách hàng">
                           <div>
                             <strong>{booking.contactName || '—'}</strong>
                             {booking.contactEmail && (
@@ -515,7 +565,7 @@ export default function BookingsPage() {
                           </div>
                         </td>
 
-                        <td>
+                        <td data-label="Tour">
                           <div>
                             <strong>{booking.tourTitle || '—'}</strong>
 
@@ -525,26 +575,48 @@ export default function BookingsPage() {
 
                             {booking.departureDate && (
                               <div className="company-booking-secondary-text">
-                                Khởi hành: {formatDate(booking.departureDate)}
+                                Khởi hành: {formatDateOnly(booking.departureDate)}
+                              </div>
+                            )}
+
+                            {booking.historicalDataSource === 'LEGACY_LIVE' && (
+                              <div className="company-booking-legacy-note">
+                                Booking legacy · dữ liệu tour hiện tại
                               </div>
                             )}
                           </div>
                         </td>
 
-                        <td>
+                        <td data-label="Số khách">
                           {booking.guestCount ?? '—'}
                         </td>
 
-                        <td>
+                        <td data-label="Tổng tiền">
                           {formatCurrency(
                             booking.totalAmount,
                           )}
-                          <div className="company-booking-secondary-text">
-                            Tổng tiền booking, chưa xác minh thanh toán
-                          </div>
                         </td>
 
-                        <td>
+                        <td data-label="Thanh toán">
+                          <strong
+                            className={`company-payment-status company-payment-status--${String(
+                              booking.payment?.status || 'none',
+                            ).toLowerCase()}`}
+                          >
+                            {getPaymentStatusLabel(
+                              booking.payment?.status,
+                            )}
+                          </strong>
+
+                          {booking.payment && (
+                            <div className="company-booking-secondary-text">
+                              Payment #{booking.payment.id} ·{' '}
+                              {formatCurrency(booking.payment.amount)}
+                            </div>
+                          )}
+                        </td>
+
+                        <td data-label="Trạng thái">
                           <span
                             className={`company-tour-status ${status.className}`}
                           >
@@ -553,13 +625,13 @@ export default function BookingsPage() {
                           </span>
                         </td>
 
-                        <td>
+                        <td data-label="Ngày tạo">
                           {formatDate(
                             booking.createdAt,
                           )}
                         </td>
 
-                        <td>
+                        <td data-label="Thao tác">
                           <div className="company-tour-actions">
                             <button
                               type="button"
@@ -646,14 +718,26 @@ export default function BookingsPage() {
                       Booking #
                       {selectedBooking?.id}
                     </h2>
+                    {selectedBooking?.status && (() => {
+                      const modalStatus = getStatusConfig(selectedBooking.status);
+                      const ModalStatusIcon = modalStatus.icon;
+                      return (
+                        <span className={`company-tour-status ${modalStatus.className}`}>
+                          <ModalStatusIcon size={15} />
+                          {modalStatus.label}
+                        </span>
+                      );
+                    })()}
                   </div>
 
                   <button
                     type="button"
-                    className="company-secondary-button"
+                    className="company-booking-modal-close"
                     onClick={closeDetail}
+                    aria-label="Đóng chi tiết booking"
+                    autoFocus
                   >
-                    Đóng
+                    <X size={20} />
                   </button>
                 </div>
 
@@ -696,9 +780,16 @@ export default function BookingsPage() {
                   <div>
                     <span>Ngày khởi hành</span>
                     <strong>
-                      {formatDate(selectedBooking?.departureDate)}
+                      {formatDateOnly(selectedBooking?.departureDate)}
                     </strong>
                   </div>
+
+                  {selectedBooking?.historicalDataSource === 'LEGACY_LIVE' && (
+                    <div className="company-booking-legacy-detail">
+                      <span>Nguồn dữ liệu lịch sử</span>
+                      <strong>Booking legacy · tham chiếu dữ liệu tour hiện tại</strong>
+                    </div>
+                  )}
 
                   <div>
                     <span>Số khách</span>
@@ -732,12 +823,54 @@ export default function BookingsPage() {
                         selectedBooking?.totalAmount,
                       )}
                     </strong>
-                    <small>
-                      Tổng tiền booking; API không cung cấp trạng thái thanh toán.
-                    </small>
                   </div>
 
                   <div>
+                    <span>Trạng thái thanh toán</span>
+                    <strong>
+                      {getPaymentStatusLabel(
+                        selectedBooking?.payment?.status,
+                      )}
+                    </strong>
+                  </div>
+
+                  {selectedBooking?.payment && (
+                    <>
+                      <div>
+                        <span>Payment ID</span>
+                        <strong>
+                          #{selectedBooking.payment.id}
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>Số tiền thanh toán</span>
+                        <strong>
+                          {formatCurrency(
+                            selectedBooking.payment.amount,
+                          )}
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>Phương thức thanh toán</span>
+                        <strong>
+                          {selectedBooking.payment.paymentMethod || '—'}
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>Ngày thanh toán</span>
+                        <strong>
+                          {formatDate(
+                            selectedBooking.payment.paidAt,
+                          )}
+                        </strong>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="company-booking-actions-panel">
                     <span>Trạng thái</span>
                     <strong>
                       {getStatusConfig(
@@ -766,57 +899,65 @@ export default function BookingsPage() {
                           Xác nhận booking
                         </button>
 
-                        <button
-                          type="button"
-                          disabled={actionLoading}
-                          onClick={() =>
-                            handleUpdateBookingStatus(
-                              selectedBooking.id,
-                              'CANCELLED',
-                            )
-                          }
-                          className="company-secondary-button"
-                        >
-                          Hủy booking
-                        </button>
+                        {selectedBooking.payment?.status !== 'SUCCESS' ? (
+                          <button
+                            type="button"
+                            disabled={actionLoading}
+                            onClick={() =>
+                              handleUpdateBookingStatus(
+                                selectedBooking.id,
+                                'CANCELLED',
+                              )
+                            }
+                            className="company-secondary-button"
+                          >
+                            Hủy booking
+                          </button>
+                        ) : (
+                          <small>
+                            Booking đã thanh toán thành công; không thể hủy khi
+                            chưa có quy trình hoàn tiền.
+                          </small>
+                        )}
                       </>
                     )}
 
                     {selectedBooking?.status === 'CONFIRMED' && (
                       <>
-                        <button
-                          type="button"
-                          disabled={actionLoading}
-                          onClick={() =>
-                            handleUpdateBookingStatus(
-                              selectedBooking.id,
-                              'COMPLETED',
-                            )
-                          }
-                          className="company-primary-button"
-                        >
-                          {actionLoading && (
-                            <LoaderCircle
-                              size={15}
-                              className="company-booking-spinner"
-                            />
-                          )}
-                          Hoàn tất booking
-                        </button>
+                        {selectedBooking.canComplete === true ? (
+                          <button
+                            type="button"
+                            disabled={actionLoading}
+                            onClick={() =>
+                              handleUpdateBookingStatus(
+                                selectedBooking.id,
+                                'COMPLETED',
+                              )
+                            }
+                            className="company-primary-button"
+                          >
+                            {actionLoading && (
+                              <LoaderCircle
+                                size={15}
+                                className="company-booking-spinner"
+                              />
+                            )}
+                            Hoàn tất booking
+                          </button>
+                        ) : (
+                          <small>
+                            {selectedBooking.tourEndDate
+                              ? `Tour chưa kết thúc. Chỉ có thể hoàn tất sau ngày ${formatDateOnly(
+                                  selectedBooking.tourEndDate,
+                                )}.`
+                              : 'Chưa xác minh được ngày kết thúc tour; không thể hoàn tất booking.'}
+                          </small>
+                        )}
 
-                        <button
-                          type="button"
-                          disabled={actionLoading}
-                          onClick={() =>
-                            handleUpdateBookingStatus(
-                              selectedBooking.id,
-                              'CANCELLED',
-                            )
-                          }
-                          className="company-secondary-button"
-                        >
-                          Hủy booking
-                        </button>
+                        <small>
+                          Chưa hỗ trợ hủy booking đã xác nhận vì chưa có quy
+                          trình hoàn tiền.
+                        </small>
                       </>
                     )}
                   </div>

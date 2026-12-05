@@ -84,6 +84,7 @@ function formatCurrency(value) {
 }
 
 export default function DeparturesPage() {
+  const [currentTime] = useState(() => Date.now());
   const { tourId } = useParams();
 
   const [tour, setTour] = useState(null);
@@ -420,8 +421,24 @@ export default function DeparturesPage() {
                   value={form.departureDate}
                   onChange={handleChange}
                   required
-                  disabled={saving}
+                  disabled={
+                    saving ||
+                    Boolean(
+                      editingId &&
+                        departures.find(
+                          (departure) => departure.id === editingId,
+                        )?.hasBookings,
+                    )
+                  }
                 />
+                {editingId &&
+                  departures.find(
+                    (departure) => departure.id === editingId,
+                  )?.hasBookings && (
+                    <small>
+                      Không thể đổi ngày khởi hành vì lịch đã có booking.
+                    </small>
+                  )}
               </div>
 
               <div className="company-form-field">
@@ -537,6 +554,12 @@ export default function DeparturesPage() {
               <tbody>
                 {departures.map(
                     (departure) => {
+                      const departureTime = new Date(
+                        departure.departureDate,
+                      ).getTime();
+                      const departureIsPast =
+                        Number.isFinite(departureTime) &&
+                        departureTime <= currentTime;
                       const status =
                         STATUS_CONFIG[
                           departure.status
@@ -547,20 +570,21 @@ export default function DeparturesPage() {
                       return (
                         <tr
                           key={departure.id}
+                          className={departureIsPast ? 'is-past' : undefined}
                         >
-                          <td>
+                          <td data-label="Ngày khởi hành">
                             <strong>{formatDate(departure.departureDate)}</strong>
                           </td>
 
-                          <td>
+                          <td data-label="Giá / người">
                             {formatCurrency(departure.pricePerPerson)} VNĐ
                           </td>
 
-                          <td>
+                          <td data-label="Sức chứa">
                             {departure.capacity ?? '—'}
                           </td>
 
-                          <td>
+                          <td data-label="Trạng thái">
                             <span
                               className={`company-status-badge company-status-badge--${String(
                                 departure.status || 'unknown',
@@ -568,26 +592,28 @@ export default function DeparturesPage() {
                             >
                               {status.label}
                             </span>
+                            {departureIsPast && (
+                              <small className="company-departure-past-note">
+                                Ngày khởi hành đã qua
+                              </small>
+                            )}
                           </td>
 
-                          <td>
+                          <td data-label="Thao tác">
                             <div className="company-table-actions">
-                              <button
-                                type="button"
-                                className="company-icon-button"
-                                aria-label={`Chỉnh sửa lịch ${formatDate(departure.departureDate)}`}
-                                onClick={() =>
-                                  handleEdit(
-                                    departure,
-                                  )
-                                }
-                                title="Chỉnh sửa"
-                                disabled={Boolean(actionLoading) || saving}
-                              >
-                                <Pencil
-                                  size={16}
-                                />
-                              </button>
+                              {(departure.status === 'SCHEDULED' ||
+                                departure.status === 'CLOSED') && (
+                                <button
+                                  type="button"
+                                  className="company-icon-button"
+                                  aria-label={`Chỉnh sửa lịch ${formatDate(departure.departureDate)}`}
+                                  onClick={() => handleEdit(departure)}
+                                  title="Chỉnh sửa"
+                                  disabled={Boolean(actionLoading) || saving}
+                                >
+                                  <Pencil size={16} />
+                                </button>
+                              )}
 
                               {departure.status ===
                                 'SCHEDULED' && (
@@ -637,10 +663,9 @@ export default function DeparturesPage() {
                                 </button>
                               )}
 
-                              {(departure.status ===
-                                'SCHEDULED' ||
-                                departure.status ===
-                                  'CLOSED') && (
+                              {(departure.status === 'SCHEDULED' ||
+                                departure.status === 'CLOSED') &&
+                                !departure.hasBookings && (
                                 <button
                                   type="button"
                                   className="company-icon-button"
@@ -663,6 +688,34 @@ export default function DeparturesPage() {
                                 </button>
                               )}
 
+                              {(departure.status === 'SCHEDULED' ||
+                                departure.status === 'CLOSED') &&
+                                departure.hasBookings && (
+                                <span title="Chưa hỗ trợ hủy lịch đã có booking vì chưa có quy trình dời lịch hoặc hoàn tiền.">
+                                  Không thể hủy
+                                </span>
+                              )}
+
+                              {(departure.status === 'SCHEDULED' ||
+                                departure.status === 'CLOSED') &&
+                                departure.canComplete && (
+                                <button
+                                  type="button"
+                                  className="company-icon-button"
+                                  aria-label={`Hoàn tất lịch ${formatDate(departure.departureDate)}`}
+                                  disabled={Boolean(actionLoading) || saving}
+                                  onClick={() =>
+                                    handleStatusChange(
+                                      departure.id,
+                                      'COMPLETED',
+                                    )
+                                  }
+                                  title="Hoàn tất"
+                                >
+                                  <CheckCircle2 size={16} />
+                                </button>
+                              )}
+
                               {departure.status ===
                                 'CANCELLED' && (
                                 <span>
@@ -670,6 +723,7 @@ export default function DeparturesPage() {
                                 </span>
                               )}
 
+                              {!departure.hasBookings && (
                               <button
                                 type="button"
                                 className="company-icon-button"
@@ -689,6 +743,7 @@ export default function DeparturesPage() {
                                   <Trash2 size={16} />
                                 )}
                               </button>
+                              )}
                             </div>
                           </td>
                         </tr>

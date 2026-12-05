@@ -5,13 +5,33 @@
 }
 
 .platform-sidebar {
-    width: 260px;
-    min-height: 100vh;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: 248px;
     display: flex;
     flex-direction: column;
     background: #12252a;
     color: #fff;
     padding: 22px 16px;
+}
+
+.platform-sidebar-brand-mark {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgb(56 189 248 / 30%);
+    border-radius: 8px;
+    background: rgb(14 165 233 / 10%);
+    color: #7dd3fc;
+}
+
+.platform-sidebar-close,
+.platform-sidebar-backdrop,
+.platform-topbar-menu {
+    display: none;
 }
 
 .platform-sidebar-brand {
@@ -143,17 +163,22 @@
 }
 
 .platform-main {
-    flex: 1;
+    width: calc(100% - 248px);
+    margin-left: 248px;
     min-width: 0;
 }
 
 .platform-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
     min-height: 74px;
     display: flex;
     align-items: center;
     padding: 0 30px;
     background: #fff;
     border-bottom: 1px solid #e4eaeb;
+    justify-content: space-between;
 }
 
 .platform-topbar>div {
@@ -174,13 +199,97 @@
     font-size: 17px;
 }
 
+.platform-topbar-account {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 10px !important;
+}
+
+.platform-topbar-account > span {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.platform-topbar-account > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.platform-topbar-account small {
+    color: #718487;
+    font-size: 11px;
+}
+
 .platform-content {
-    padding: 30px;
+    width: 100%;
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 30px 34px 50px;
 }
 
 @media (max-width: 900px) {
     .platform-sidebar {
-        width: 220px;
+        width: min(304px, 86vw);
+        transform: translateX(-105%);
+        box-shadow: 18px 0 50px rgb(15 23 42 / 20%);
+        transition: transform 0.2s ease;
+    }
+
+    .platform-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .platform-sidebar-close,
+    .platform-topbar-menu {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+    }
+
+    .platform-sidebar-close {
+        margin-left: auto;
+        border: 0;
+        background: rgb(255 255 255 / 8%);
+        color: #fff;
+    }
+
+    .platform-sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 19;
+        border: 0;
+        background: rgb(15 23 42 / 48%);
+    }
+
+    .platform-sidebar-backdrop.visible {
+        display: block;
+    }
+
+    .platform-main {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .platform-topbar-menu {
+        flex: 0 0 40px;
+        margin-right: 12px;
+        border: 1px solid #dbe4e5;
+        background: #fff;
+        color: #193338;
+    }
+
+    .platform-topbar > div:first-of-type {
+        margin-right: auto;
     }
 
     .platform-content {
@@ -193,17 +302,16 @@
         display: block;
     }
 
-    .platform-sidebar {
-        width: 100%;
-        min-height: auto;
+    .platform-topbar {
+        min-height: 64px;
+        padding: 0 16px;
     }
 
-    .platform-sidebar-nav {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .platform-topbar-account > div {
+        display: none;
     }
 
-    .platform-sidebar-bottom {
-        margin-top: 18px;
+    .platform-content {
+        padding: 20px 16px 36px;
     }
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Info,
@@ -31,22 +31,27 @@ function normalizeSettings(data) {
     throw new Error('Phản hồi cấu hình nền tảng không hợp lệ.');
   }
 
-  return SETTINGS_FIELDS.reduce((settings, field) => {
+  const settings = SETTINGS_FIELDS.reduce((normalized, field) => {
     const value = data[field];
 
     if (
       field === 'maintenanceMode' ||
       field === 'allowCustomerRegistration'
     ) {
-      settings[field] =
+      normalized[field] =
         typeof value === 'boolean' ? value : null;
     } else {
-      settings[field] =
+      normalized[field] =
         typeof value === 'string' ? value : null;
     }
 
-    return settings;
+    return normalized;
   }, {});
+
+  return {
+    ...settings,
+    updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : null,
+  };
 }
 
 function formatUpdatedAt(value) {
@@ -73,6 +78,14 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  const hasChanges = useMemo(() => {
+    if (!settings || !form) {
+      return false;
+    }
+
+    return SETTINGS_FIELDS.some((field) => settings[field] !== form[field]);
+  }, [form, settings]);
 
   const loadSettings = useCallback(async () => {
     try {
@@ -121,6 +134,11 @@ export default function SettingsPage() {
 
       if (!form) {
         setError('Cấu hình chưa được tải.');
+        return;
+      }
+
+      if (!hasChanges) {
+        setError('Chưa có thay đổi nào để lưu.');
         return;
       }
 
@@ -255,6 +273,7 @@ export default function SettingsPage() {
         <form
           className="platform-settings-form"
           onSubmit={handleSubmit}
+          aria-busy={saving}
         >
           <section className="platform-settings-grid">
             <article className="platform-setting-card">
@@ -321,7 +340,7 @@ export default function SettingsPage() {
               Cập nhật tên, mô tả và địa chỉ email hỗ trợ được trả về bởi API cài đặt.
             </p>
 
-            <div className="platform-form">
+            <div className="platform-form platform-settings-fields">
               <label>
                 <span>Tên nền tảng</span>
 
@@ -379,7 +398,7 @@ export default function SettingsPage() {
               Giá trị ngôn ngữ và tiền tệ được giới hạn theo các lựa chọn mà API chấp nhận.
             </p>
 
-            <div className="platform-form">
+            <div className="platform-form platform-settings-fields platform-settings-options">
               <label>
                 <span>Ngôn ngữ mặc định</span>
 
@@ -497,10 +516,25 @@ export default function SettingsPage() {
           )}
 
           <div className="platform-modal-actions">
+            <span className="platform-settings-save-state" aria-live="polite">
+              {hasChanges ? 'Có thay đổi chưa lưu' : 'Mọi thay đổi đã được lưu'}
+            </span>
+            <button
+              type="button"
+              className="platform-secondary-button"
+              onClick={() => {
+                setForm(settings);
+                setError('');
+                setSuccess('');
+              }}
+              disabled={saving || !hasChanges}
+            >
+              Hoàn tác
+            </button>
             <button
               type="submit"
               className="platform-primary-button"
-              disabled={saving}
+              disabled={saving || !hasChanges}
             >
               {saving ? (
                 <LoaderCircle size={18} className="platform-spin" />

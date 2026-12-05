@@ -22,6 +22,7 @@ import ToursPage from '../pages/company/ToursPage';
 import TourFormPage from '../pages/company/TourFormPage';
 import DeparturesPage from '../pages/company/DeparturesPage';
 import BookingsPage from '../pages/company/BookingsPage';
+import CompanyReviewsPage from '../pages/company/CompanyReviewsPage';
 import CompanyProfilePage from '../pages/company/CompanyProfilePage';
 
 import PlatformDashboardPage from '../pages/platform/DashboardPage';
@@ -70,6 +71,7 @@ export default function AppRoutes() {
             element={<DeparturesPage />}
           />
           <Route path="bookings" element={<BookingsPage />} />
+          <Route path="reviews" element={<CompanyReviewsPage />} />
           <Route path="profile" element={<CompanyProfilePage />} />
         </Route>
       </Route>

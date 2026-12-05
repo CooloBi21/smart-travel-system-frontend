@@ -6,10 +6,11 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import {
-  ArrowLeft,
+  ArrowRight,
   CalendarDays,
   LoaderCircle,
   MapPin,
+  ShieldCheck,
   Users,
 } from 'lucide-react';
 import {
@@ -33,7 +34,28 @@ function formatDate(value) {
 
   return new Intl.DateTimeFormat('vi-VN', {
     dateStyle: 'medium',
+    timeZone: 'Asia/Ho_Chi_Minh',
   }).format(new Date(value));
+}
+
+function isBookableDeparture(departure) {
+  if (!departure) {
+    return false;
+  }
+
+  const departureTime = new Date(
+    departure.departureDate,
+  ).getTime();
+  const availableSlots = departure.availableSlots ?? departure.capacity;
+  const hasCapacity = availableSlots === null || availableSlots === undefined ||
+    Number(availableSlots) > 0;
+
+  return (
+    departure.status === 'SCHEDULED' &&
+    Number.isFinite(departureTime) &&
+    departureTime > Date.now() &&
+    hasCapacity
+  );
 }
 
 export default function BookingPage() {
@@ -60,6 +82,7 @@ export default function BookingPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     let cancelled = false;
@@ -95,13 +118,16 @@ export default function BookingPage() {
         );
 
         setTour(tourData);
-        setDeparture(selectedDeparture || null);
 
-        if (!selectedDeparture) {
+        if (!isBookableDeparture(selectedDeparture)) {
+          setDeparture(null);
           setError(
-            'Không tìm thấy lịch khởi hành được chọn.',
+            'Lịch khởi hành đã qua hoặc không còn cho phép đặt tour. Vui lòng chọn lịch khác.',
           );
+          return;
         }
+
+        setDeparture(selectedDeparture);
       } catch (requestError) {
         if (cancelled) {
           return;
@@ -128,12 +154,28 @@ export default function BookingPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!departure) {
-      setError('Vui lòng chọn lịch khởi hành hợp lệ.');
+    if (submitting) {
+      return;
+    }
+
+    if (!isBookableDeparture(departure)) {
+      setError(
+        'Lịch khởi hành không còn hợp lệ. Vui lòng quay lại chọn lịch khác.',
+      );
       return;
     }
 
     const normalizedGuestCount = Number(guestCount);
+    const nextErrors = {};
+    if (contactName.trim().length < 2) nextErrors.contactName = 'Vui lòng nhập họ tên hợp lệ.';
+    if (!/^\S+@\S+\.\S+$/.test(contactEmail.trim())) nextErrors.contactEmail = 'Email chưa đúng định dạng.';
+    if (!/^[0-9+().\s-]{8,20}$/.test(contactPhone.trim())) nextErrors.contactPhone = 'Số điện thoại phải có từ 8 đến 20 ký tự hợp lệ.';
+    if (Object.keys(nextErrors).length) {
+      setFieldErrors(nextErrors);
+      setError('Vui lòng kiểm tra lại thông tin liên hệ.');
+      return;
+    }
+    setFieldErrors({});
 
     if (
       !Number.isInteger(normalizedGuestCount) ||
@@ -239,13 +281,19 @@ export default function BookingPage() {
 
   return (
     <main className="page-container booking-page">
-      <Link
-        to={`/tours/${companySlug}/${tourSlug}`}
-        className="back-link"
-      >
-        <ArrowLeft size={18} />
-        Quay lại tour
-      </Link>
+      <nav className="booking-breadcrumb" aria-label="Đường dẫn">
+        <Link to="/explore">Khám phá</Link><span>/</span>
+        <Link to={`/tours/${companySlug}/${tourSlug}`}>{tour?.title}</Link><span>/</span>
+        <span aria-current="page">Đặt tour</span>
+      </nav>
+
+      <div className="booking-progress" aria-label="Tiến trình đặt tour">
+        <div className="is-complete"><span>1</span><strong>Chọn tour</strong></div>
+        <i />
+        <div className="is-active"><span>2</span><strong>Thông tin đặt chỗ</strong></div>
+        <i />
+        <div><span>3</span><strong>Thanh toán</strong></div>
+      </div>
 
       <div className="booking-layout">
         <section className="booking-form-section">
@@ -259,14 +307,20 @@ export default function BookingPage() {
           </div>
 
           {error && (
-            <div className="form-error">
+            <div className="form-error" role="alert">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="booking-form">
+          <form
+            onSubmit={handleSubmit}
+            className="booking-form"
+            noValidate
+            aria-busy={submitting}
+          >
+            <div className="booking-form-grid">
             <label>
-              Họ và tên
+              Họ và tên <em>*</em>
               <input
                 type="text"
                 value={contactName}
@@ -274,12 +328,15 @@ export default function BookingPage() {
                   setContactName(event.target.value)
                 }
                 required
+                disabled={submitting}
+                aria-invalid={Boolean(fieldErrors.contactName)}
                 placeholder="Nguyễn Văn A"
               />
+              {fieldErrors.contactName && <small className="field-error">{fieldErrors.contactName}</small>}
             </label>
 
             <label>
-              Email
+              Email <em>*</em>
               <input
                 type="email"
                 value={contactEmail}
@@ -287,12 +344,15 @@ export default function BookingPage() {
                   setContactEmail(event.target.value)
                 }
                 required
+                disabled={submitting}
+                aria-invalid={Boolean(fieldErrors.contactEmail)}
                 placeholder="email@example.com"
               />
+              {fieldErrors.contactEmail && <small className="field-error">{fieldErrors.contactEmail}</small>}
             </label>
 
             <label>
-              Số điện thoại
+              Số điện thoại <em>*</em>
               <input
                 type="tel"
                 value={contactPhone}
@@ -300,8 +360,11 @@ export default function BookingPage() {
                   setContactPhone(event.target.value)
                 }
                 required
+                disabled={submitting}
+                aria-invalid={Boolean(fieldErrors.contactPhone)}
                 placeholder="0901234567"
               />
+              {fieldErrors.contactPhone && <small className="field-error">{fieldErrors.contactPhone}</small>}
             </label>
 
             <label>
@@ -320,10 +383,11 @@ export default function BookingPage() {
                   )
                 }
                 required
+                disabled={submitting}
               />
             </label>
 
-            <label>
+            <label className="full">
               Yêu cầu đặc biệt
               <textarea
                 value={specialRequest}
@@ -331,14 +395,21 @@ export default function BookingPage() {
                   setSpecialRequest(event.target.value)
                 }
                 rows="4"
+                disabled={submitting}
                 placeholder="Ví dụ: yêu cầu ăn chay, ghi chú..."
               />
             </label>
+            </div>
+
+            <div className="booking-assurance">
+              <ShieldCheck size={20} />
+              <span>Thông tin được dùng để xác nhận booking và không làm thay đổi giá lịch khởi hành.</span>
+            </div>
 
             <button
               type="submit"
               className="primary-button booking-submit"
-              disabled={submitting}
+              disabled={submitting || !isBookableDeparture(departure)}
             >
               {submitting ? (
                 <>
@@ -349,7 +420,7 @@ export default function BookingPage() {
                   Đang tạo booking...
                 </>
               ) : (
-                'Tiếp tục thanh toán'
+                <>Tiếp tục thanh toán <ArrowRight size={18} /></>
               )}
             </button>
           </form>
@@ -357,6 +428,9 @@ export default function BookingPage() {
 
         <aside className="booking-summary">
           <div className="booking-summary-image">
+            {tour?.primaryImageUrl && (
+              <img src={tour.primaryImageUrl} alt={`Ảnh tour ${tour.title}`} />
+            )}
             <span>{tour?.travelStyle || 'TOUR'}</span>
           </div>
 
@@ -378,12 +452,19 @@ export default function BookingPage() {
 
           <div className="booking-summary-item">
             <Users size={18} />
-            <span>{guestCount} khách</span>
+            <span>
+              {guestCount} khách
+              {departure?.availableSlots !== null &&
+                departure?.availableSlots !== undefined
+                ? ` · Còn ${departure.availableSlots} chỗ`
+                : ''}
+            </span>
           </div>
 
           <div className="booking-summary-price">
-            <span>Tạm tính</span>
-            <strong>{formatPrice(totalPreview)}</strong>
+            <div><span>Đơn giá</span><strong>{formatPrice(departure?.pricePerPerson)}</strong></div>
+            <div><span>Số khách</span><strong>× {guestCount}</strong></div>
+            <div className="total"><span>Tổng thanh toán</span><strong>{formatPrice(totalPreview)}</strong></div>
           </div>
 
           <p className="booking-note">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getMeApi, loginApi, registerApi } from '../api/auth.api';
 import { AuthContext } from './auth-context';
 
@@ -71,6 +71,11 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const updateCurrentUser = useCallback((updatedUser) => {
+    setUser(updatedUser);
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -80,6 +85,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        updateCurrentUser,
       }}
     >
       {children}

@@ -20,3 +20,13 @@ export const getMeApi = async () => {
 
   return response.data;
 };
+
+export const updateMyProfileApi = async (payload) => {
+  const response = await API.patch('/auth/me', payload);
+  return response.data;
+};
+
+export const changeMyPasswordApi = async (payload) => {
+  const response = await API.patch('/auth/me/password', payload);
+  return response.data;
+};

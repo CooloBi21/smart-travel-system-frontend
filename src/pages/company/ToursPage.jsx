@@ -95,6 +95,7 @@ export default function ToursPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [reloadKey, setReloadKey] = useState(0);
+  const [failedImages, setFailedImages] = useState(() => new Set());
 
   useEffect(() => {
     let cancelled = false;
@@ -446,10 +447,26 @@ export default function ToursPage() {
                   <tbody>
                     {filteredTours.map((tour) => (
                       <tr key={tour.id}>
-                        <td>
+                        <td data-label="Tour">
                           <div className="company-tour-name">
                             <div className="company-tour-avatar">
-                              <Map size={18} />
+                              {tour.primaryImageUrl &&
+                              !failedImages.has(tour.id) ? (
+                                <img
+                                  src={tour.primaryImageUrl}
+                                  alt={`Ảnh đại diện tour ${tour.title}`}
+                                  loading="lazy"
+                                  onError={() =>
+                                    setFailedImages((current) => {
+                                      const next = new Set(current);
+                                      next.add(tour.id);
+                                      return next;
+                                    })
+                                  }
+                                />
+                              ) : (
+                                <Map size={18} />
+                              )}
                             </div>
 
                             <div>
@@ -467,7 +484,7 @@ export default function ToursPage() {
                           </div>
                         </td>
 
-                        <td>
+                        <td data-label="Phong cách">
                           <span className="company-tour-style">
                             {TRAVEL_STYLE_LABELS[tour.travelStyle] ||
                               tour.travelStyle ||
@@ -475,19 +492,19 @@ export default function ToursPage() {
                           </span>
                         </td>
 
-                        <td>
+                        <td data-label="Thời lượng">
                           {tour.durationDays
                             ? `${tour.durationDays} ngày`
                             : '—'}
                         </td>
 
-                        <td>
+                        <td data-label="Trạng thái">
                           <StatusBadge status={tour.status} />
                         </td>
 
-                        <td>{formatDate(tour.updatedAt)}</td>
+                        <td data-label="Cập nhật">{formatDate(tour.updatedAt)}</td>
 
-                        <td>
+                        <td data-label="Thao tác">
                           <div className="company-tour-actions">
                             <button
                               type="button"
@@ -593,7 +610,8 @@ export default function ToursPage() {
                               </button>
                             )}
 
-                            {tour.status !== 'ARCHIVED' && (
+                            {(tour.status === 'DRAFT' ||
+                              tour.status === 'PAUSED') && (
                               <button
                                 type="button"
                                 title="Lưu trữ"

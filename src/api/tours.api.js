@@ -28,6 +28,35 @@ export const getPublicDeparturesApi = async (
   return response.data;
 };
 
+export const getPublicTourItineraryApi = async (
+  companySlug,
+  tourSlug,
+) => {
+  const response = await API.get(
+    `/tours/public/${companySlug}/${tourSlug}/itinerary`,
+  );
+
+  return response.data;
+};
+
+export const getPublicTourServicesApi = async (
+  companySlug,
+  tourSlug,
+) => {
+  const response = await API.get(
+    `/tours/public/${companySlug}/${tourSlug}/services`,
+  );
+
+  return response.data;
+};
+
+export const getPublicTourImagesApi = async (companySlug, tourSlug) => {
+  const response = await API.get(
+    `/tours/public/${companySlug}/${tourSlug}/images`,
+  );
+  return response.data;
+};
+
 export const getMyToursApi = async () => {
   const response = await API.get('/tours/mine');
 
@@ -39,6 +68,56 @@ export const getMyTourApi = async (tourId) => {
     `/tours/mine/${tourId}`,
   );
 
+  return response.data;
+};
+
+export const getMyTourItineraryApi = async (tourId) => {
+  const response = await API.get(
+    `/tours/mine/${tourId}/itinerary`,
+  );
+
+  return response.data;
+};
+
+export const replaceMyTourItineraryApi = async (
+  tourId,
+  days,
+) => {
+  const response = await API.put(
+    `/tours/mine/${tourId}/itinerary`,
+    { days },
+  );
+
+  return response.data;
+};
+
+export const getMyTourServicesApi = async (tourId) => {
+  const response = await API.get(
+    `/tours/mine/${tourId}/services`,
+  );
+
+  return response.data;
+};
+
+export const replaceMyTourServicesApi = async (
+  tourId,
+  services,
+) => {
+  const response = await API.put(
+    `/tours/mine/${tourId}/services`,
+    { services },
+  );
+
+  return response.data;
+};
+
+export const getMyTourImagesApi = async (tourId) => {
+  const response = await API.get(`/tours/mine/${tourId}/images`);
+  return response.data;
+};
+
+export const replaceMyTourImagesApi = async (tourId, images) => {
+  const response = await API.put(`/tours/mine/${tourId}/images`, { images });
   return response.data;
 };
 

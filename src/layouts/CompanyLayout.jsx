@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Building2,
@@ -7,7 +8,10 @@ import {
   LayoutDashboard,
   LogOut,
   Map,
+  Menu,
+  MessageSquareText,
   UserRound,
+  X,
 } from 'lucide-react';
 
 import { useAuth } from '../context/useAuth';
@@ -16,21 +20,68 @@ import './company-layout.css';
 export default function CompanyLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const pageTitle = useMemo(() => {
+    if (location.pathname.startsWith('/company/tours')) return 'Quản lý tour';
+    if (location.pathname.startsWith('/company/bookings')) return 'Quản lý booking';
+    if (location.pathname.startsWith('/company/reviews')) return 'Đánh giá khách hàng';
+    if (location.pathname.startsWith('/company/profile')) return 'Hồ sơ doanh nghiệp';
+    return 'Tổng quan doanh nghiệp';
+  }, [location.pathname]);
 
   const handleLogout = () => {
     logout();
     navigate('/auth');
   };
 
+  useEffect(() => {
+    if (!sidebarOpen) {
+      return undefined;
+    }
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [sidebarOpen]);
+
   return (
     <div className="company-layout">
-      <aside className="company-sidebar">
+      <button
+        type="button"
+        className={`company-sidebar-backdrop${sidebarOpen ? ' visible' : ''}`}
+        aria-label="Đóng menu quản trị"
+        aria-hidden={!sidebarOpen}
+        tabIndex={sidebarOpen ? 0 : -1}
+        onClick={() => setSidebarOpen(false)}
+      />
+
+      <aside
+        id="company-navigation"
+        className={`company-sidebar${sidebarOpen ? ' open' : ''}`}
+      >
         <div className="company-sidebar-brand">
-          <Compass size={24} />
+          <span className="company-sidebar-brand-mark">
+            <Compass size={22} />
+          </span>
           <div>
             <strong>Smart Travel</strong>
             <span>Company Portal</span>
           </div>
+          <button
+            type="button"
+            className="company-sidebar-close"
+            aria-label="Đóng menu quản trị"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <X size={20} />
+          </button>
         </div>
 
         <div className="company-sidebar-section">
@@ -42,6 +93,7 @@ export default function CompanyLayout() {
             <NavLink
               to="/company"
               end
+              onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 `company-nav-link${isActive ? ' active' : ''}`
               }
@@ -52,6 +104,7 @@ export default function CompanyLayout() {
 
             <NavLink
               to="/company/tours"
+              onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 `company-nav-link${isActive ? ' active' : ''}`
               }
@@ -62,6 +115,7 @@ export default function CompanyLayout() {
 
             <NavLink
               to="/company/bookings"
+              onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 `company-nav-link${isActive ? ' active' : ''}`
               }
@@ -71,7 +125,19 @@ export default function CompanyLayout() {
             </NavLink>
 
             <NavLink
+              to="/company/reviews"
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) =>
+                `company-nav-link${isActive ? ' active' : ''}`
+              }
+            >
+              <MessageSquareText size={18} />
+              Đánh giá
+            </NavLink>
+
+            <NavLink
               to="/company/profile"
+              onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 `company-nav-link${isActive ? ' active' : ''}`
               }
@@ -113,11 +179,28 @@ export default function CompanyLayout() {
 
       <main className="company-main">
         <header className="company-topbar">
+          <button
+            type="button"
+            className="company-topbar-menu"
+            aria-label="Mở menu quản trị"
+            aria-controls="company-navigation"
+            aria-expanded={sidebarOpen}
+            onClick={() => setSidebarOpen(true)}
+          >
+            <Menu size={21} />
+          </button>
           <div>
             <span className="company-topbar-eyebrow">
               COMPANY PORTAL
             </span>
-            <strong>Quản trị doanh nghiệp</strong>
+            <strong>{pageTitle}</strong>
+          </div>
+          <div className="company-topbar-account" aria-label="Tài khoản hiện tại">
+            <span>{(user?.fullName || 'CA').slice(0, 2).toUpperCase()}</span>
+            <div>
+              <strong>{user?.fullName || 'Company Admin'}</strong>
+              <small>Company Admin</small>
+            </div>
           </div>
         </header>
 

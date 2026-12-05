@@ -9,3 +9,9 @@ export const simulatePaymentApi = async (paymentId, result) =>
       result,
     })
   ).data;
+
+export const createVnpayPaymentApi = async (payload) =>
+  (await API.post('/payments/vnpay/create', payload)).data;
+
+export const reconcileVnpayPaymentApi = async (paymentId) =>
+  (await API.post(`/payments/${paymentId}/vnpay/reconcile`)).data;

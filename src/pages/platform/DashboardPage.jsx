@@ -3,7 +3,9 @@ import {
   useEffect,
   useState,
 } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  ArrowRight,
   Building2,
   CalendarCheck2,
   CheckCircle2,
@@ -16,7 +18,7 @@ import {
   XCircle,
 } from 'lucide-react';
 
-import PageContainer from '../../components/layout/PageContainer';
+
 import { getCompaniesApi } from '../../api/company.api';
 import { getAdminCategoriesApi } from '../../api/reference-data.api';
 import { getPlatformAnalyticsApi } from '../../api/analytics.api';
@@ -49,6 +51,17 @@ function formatCurrency(value) {
         maximumFractionDigits: 0,
       }).format(amount)
     : '—';
+}
+
+function formatBookingStatus(status) {
+  const labels = {
+    PENDING: 'Chờ xử lý',
+    CONFIRMED: 'Đã xác nhận',
+    COMPLETED: 'Đã hoàn thành',
+    CANCELLED: 'Đã hủy',
+  };
+
+  return labels[status] || status || 'Không xác định';
 }
 
 export default function DashboardPage() {
@@ -145,6 +158,7 @@ export default function DashboardPage() {
       value: totalCompanies,
       icon: Building2,
       group: 'company',
+      primary: true,
     },
     {
       label: 'Chờ duyệt',
@@ -187,6 +201,7 @@ export default function DashboardPage() {
       value: overview?.totalTours,
       icon: Compass,
       group: 'analytics',
+      primary: true,
     },
     {
       label: 'Tour đang xuất bản',
@@ -199,6 +214,7 @@ export default function DashboardPage() {
       value: overview?.totalBookings,
       icon: CalendarCheck2,
       group: 'analytics',
+      primary: true,
     },
     {
       label: 'Booking đã xác nhận',
@@ -219,16 +235,17 @@ export default function DashboardPage() {
       group: 'analytics',
     },
     {
-      label: 'Giá trị booking xác nhận / hoàn thành',
+      label: 'Tổng thanh toán thành công',
       value: overview?.totalRevenue,
       icon: CircleDollarSign,
       group: 'analytics',
       currency: true,
+      primary: true,
     },
   ];
 
   return (
-    <PageContainer>
+    <div className="platform-dashboard-page">
       <section className="platform-page-header">
         <div>
           <span className="platform-page-eyebrow">
@@ -242,18 +259,23 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="platform-refresh-button"
-          onClick={loadDashboard}
-          disabled={loading}
-        >
-          <RefreshCw
-            size={16}
-            className={loading ? 'platform-spin' : ''}
-          />
-          {loading ? 'Đang tải' : 'Làm mới'}
-        </button>
+        <div className="platform-dashboard-header-actions">
+          <Link to="/platform/companies" className="platform-secondary-button">
+            Quản lý công ty <ArrowRight size={16} />
+          </Link>
+          <button
+            type="button"
+            className="platform-refresh-button"
+            onClick={loadDashboard}
+            disabled={loading}
+          >
+            <RefreshCw
+              size={16}
+              className={loading ? 'platform-spin' : ''}
+            />
+            {loading ? 'Đang tải' : 'Làm mới'}
+          </button>
+        </div>
       </section>
 
       {error && (
@@ -272,9 +294,8 @@ export default function DashboardPage() {
       )}
 
       {loading && (
-        <div className="platform-dashboard-state" role="status">
-          <RefreshCw size={18} className="platform-spin" />
-          Đang tải số liệu nền tảng...
+        <div className="platform-dashboard-skeleton" role="status" aria-label="Đang tải số liệu nền tảng">
+          {[1, 2, 3, 4].map((item) => <span key={item} />)}
         </div>
       )}
 
@@ -284,8 +305,23 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section className="platform-dashboard-grid">
-        {metrics.map(({ label, value, icon: Icon, group, currency }) => (
+      {!loading && !error && pendingCompanies > 0 && (
+        <section className="platform-dashboard-attention" aria-labelledby="platform-attention-title">
+          <span className="platform-dashboard-attention-icon">
+            <Clock3 size={19} />
+          </span>
+          <div>
+            <h2 id="platform-attention-title">Có doanh nghiệp chờ xử lý</h2>
+            <p>{formatCount(pendingCompanies)} doanh nghiệp đang chờ Platform Admin xem xét.</p>
+          </div>
+          <Link to="/platform/companies">
+            Xem danh sách <ArrowRight size={15} />
+          </Link>
+        </section>
+      )}
+
+      <section className={`platform-dashboard-grid platform-dashboard-primary${loading ? ' is-loading' : ''}`}>
+        {metrics.filter((metric) => metric.primary).map(({ label, value, icon: Icon, group, currency }) => (
           <article
             className={`platform-stat-card ${group ? `platform-stat-${group}` : ''}`}
             key={label}
@@ -306,6 +342,38 @@ export default function DashboardPage() {
           </article>
         ))}
       </section>
+
+      <section className={`platform-dashboard-grid platform-dashboard-secondary${loading ? ' is-loading' : ''}`}>
+        {metrics.filter((metric) => !metric.primary).map(({ label, value, icon: Icon, group, currency }) => (
+          <article className={`platform-stat-card ${group ? `platform-stat-${group}` : ''}`} key={label}>
+            <span className="platform-stat-icon"><Icon size={18} /></span>
+            <div className="platform-stat-content">
+              <span>{label}</span>
+              <strong>{loading || error ? '—' : currency ? formatCurrency(value) : formatCount(value)}</strong>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      {!loading && !error && <section className="platform-dashboard-breakdown">
+        <article className="platform-section">
+          <div className="platform-section-header"><div><h2>Trạng thái doanh nghiệp</h2><p>Phân bố từ danh sách doanh nghiệp hiện tại.</p></div></div>
+          <div className="platform-dashboard-status-list">
+            <div><span>Đang hoạt động</span><strong>{formatCount(activeCompanies)}</strong></div>
+            <div><span>Chờ duyệt</span><strong>{formatCount(pendingCompanies)}</strong></div>
+            <div><span>Tạm ngưng / lưu trữ</span><strong>{formatCount(inactiveCompanies)}</strong></div>
+          </div>
+        </article>
+
+        <article className="platform-section">
+          <div className="platform-section-header"><div><h2>Trạng thái booking</h2><p>Số lượng booking toàn nền tảng theo trạng thái.</p></div></div>
+          {analytics?.bookingStatuses?.length ? (
+            <div className="platform-dashboard-status-list">
+              {analytics.bookingStatuses.map((item) => <div key={item.status}><span>{formatBookingStatus(item.status)}</span><strong>{formatCount(item.count)}</strong></div>)}
+            </div>
+          ) : <div className="platform-empty-state">Chưa có dữ liệu trạng thái booking.</div>}
+        </article>
+      </section>}
 
       <section className="platform-section platform-dashboard-categories">
         <div className="platform-section-header">
@@ -341,12 +409,21 @@ export default function DashboardPage() {
 
       </section>
 
+      {!loading && !error && <section className="platform-section platform-dashboard-monthly">
+        <div className="platform-section-header"><div><h2>Booking theo tháng</h2><p>Giá trị booking CONFIRMED/COMPLETED theo tháng tạo booking, không phải tiền thanh toán theo paidAt.</p></div></div>
+        {analytics?.monthlyBookings?.length ? (
+          <div className="platform-dashboard-month-list">
+            {analytics.monthlyBookings.map((item) => <div key={item.month}><span>{item.month}</span><strong>{formatCount(item.bookingCount)} booking</strong><b>{formatCurrency(item.revenue)}</b></div>)}
+          </div>
+        ) : <div className="platform-empty-state">Chưa có dữ liệu booking theo tháng.</div>}
+      </section>}
+
       {!loading && !error && overview && (
         <p className="platform-dashboard-note">
-          Giá trị booking được tổng hợp từ booking có trạng thái CONFIRMED
-          hoặc COMPLETED; API không cung cấp dữ liệu thanh toán thực thu riêng.
+          Tổng thanh toán thành công chỉ cộng payment SUCCESS. Phương thức SIMULATED
+          là trạng thái mô phỏng, không được diễn giải là tiền ngân hàng thực nhận.
         </p>
       )}
-    </PageContainer>
+    </div>
   );
 }
