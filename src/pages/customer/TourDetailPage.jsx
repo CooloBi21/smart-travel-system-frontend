@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import FavoriteButton from '../../components/customer/FavoriteButton';
 import {
   ArrowLeft, ArrowRight, Building2, CalendarDays, Check, Clock3, Compass,
   Image as ImageIcon, Maximize2, MapPin, ShieldCheck, Sparkles, Star, Users, X,
@@ -261,6 +262,7 @@ export default function TourDetailPage() {
             {tour.travelStyle && <span><Sparkles size={13} />{tour.travelStyle}</span>}
           </div>
           <h1>{tour.title}</h1>
+          <FavoriteButton tourId={tour.id} />
           <div className="tour-detail-header-meta">
             <span><Building2 size={17} />{tour.companyName || companySlug}</span>
             <span><MapPin size={17} />{tour.destinationName || 'Chưa xác định'}</span>

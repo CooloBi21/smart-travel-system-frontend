@@ -6,6 +6,7 @@ import {
   ChevronDown,
   CircleUserRound,
   Compass,
+  Heart,
 
   LogOut,
   Menu,
@@ -97,6 +98,7 @@ export default function Navbar() {
                 <Sparkles size={16} />
                 Gợi ý cho bạn
               </Link>
+              <Link to="/favorites" onClick={() => setMobileMenuOpen(false)}><Heart size={16} />Yêu thích</Link>
 
               <Link to="/my-bookings" onClick={() => setMobileMenuOpen(false)}>
                 <CalendarCheck size={16} />

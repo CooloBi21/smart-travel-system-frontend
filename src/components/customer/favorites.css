@@ -1,0 +1,7 @@
+.favorite-control { display: inline-flex; align-items: center; gap: 8px; }
+.favorite-button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid #d8e4e3; background: #fff; color: #b93250; border-radius: 6px; cursor: pointer; }
+.favorite-button:disabled { opacity: .55; cursor: wait; }
+.favorite-button:focus-visible { outline: 3px solid #168f83; outline-offset: 2px; }
+.favorite-error { color: #a32a38; font-size: 12px; }
+.favorites-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+.favorite-unavailable { padding: 16px; border: 1px solid #d8e4e3; border-radius: 6px; }

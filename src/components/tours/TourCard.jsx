@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { MapPin, Clock3, ArrowRight, Sparkles, Building2 } from 'lucide-react';
 import './tour-card.css';
+import FavoriteButton from '../customer/FavoriteButton';
 
 export default function TourCard({ tour, variant = 'grid' }) {
   const {
@@ -39,6 +40,7 @@ export default function TourCard({ tour, variant = 'grid' }) {
       </div>
 
       <div className="tour-card-content">
+        <FavoriteButton tourId={tour.id} />
         <div className="tour-card-overline">
           <span className="tour-card-category">{categoryCode || 'TOUR'}</span>
           {companyName && <span className="tour-card-company"><Building2 size={13} />{companyName}</span>}

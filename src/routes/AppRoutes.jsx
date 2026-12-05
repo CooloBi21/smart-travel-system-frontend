@@ -16,6 +16,7 @@ import BookingHistoryPage from '../pages/customer/BookingHistoryPage';
 import ReviewsPage from '../pages/customer/ReviewsPage';
 import RecommendationPage from '../pages/customer/RecommendationPage';
 import AccountPage from '../pages/customer/AccountPage';
+import FavoritesPage from '../pages/customer/FavoritesPage';
 
 import CompanyDashboardPage from '../pages/company/DashboardPage';
 import ToursPage from '../pages/company/ToursPage';
@@ -55,6 +56,7 @@ export default function AppRoutes() {
           <Route path="/payment/:bookingId" element={<PaymentPage />} />
           <Route path="/my-bookings" element={<BookingHistoryPage />} />
           <Route path="/my-reviews" element={<ReviewsPage />} />
+          <Route path="/favorites" element={<FavoritesPage />} />
           <Route path="/recommendations" element={<RecommendationPage />} />
         </Route>
       </Route>
