@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import FavoriteButton from '../../components/customer/FavoriteButton';
+import { getPublicTourReviewsApi } from '../../api/reviews.api';
 import {
   ArrowLeft, ArrowRight, Building2, CalendarDays, Check, Clock3, Compass,
   Image as ImageIcon, Maximize2, MapPin, ShieldCheck, Sparkles, Star, Users, X,
@@ -141,6 +142,8 @@ export default function TourDetailPage() {
   const [servicesError, setServicesError] = useState('');
   const [tourImages, setTourImages] = useState([]);
   const [imagesError, setImagesError] = useState('');
+  const [reviewData, setReviewData] = useState(null);
+  const [reviewsError, setReviewsError] = useState('');
 
   const fetchPage = useCallback(() => Promise.allSettled([
       getPublicTourApi(companySlug, tourSlug),
@@ -148,10 +151,19 @@ export default function TourDetailPage() {
       getPublicTourItineraryApi(companySlug, tourSlug),
       getPublicTourServicesApi(companySlug, tourSlug),
       getPublicTourImagesApi(companySlug, tourSlug),
+      getPublicTourReviewsApi(companySlug, tourSlug),
     ]), [companySlug, tourSlug]);
 
   const applyResults = useCallback((results) => {
-    const [tourResult, departureResult, itineraryResult, servicesResult, imagesResult] = results;
+    const [tourResult, departureResult, itineraryResult, servicesResult, imagesResult, reviewsResult] = results;
+
+    if (reviewsResult.status === 'fulfilled') {
+      setReviewData(reviewsResult.value);
+      setReviewsError('');
+    } else {
+      setReviewData(null);
+      setReviewsError('Không thể tải đánh giá. Vui lòng thử lại.');
+    }
 
     if (tourResult.status === 'fulfilled') {
       setTour(tourResult.value?.tour || tourResult.value);
@@ -223,12 +235,12 @@ export default function TourDetailPage() {
     [departures, selectedDepartureId],
   );
   const images = useMemo(() => getTourImages(tourImages), [tourImages]);
-  const reviews = Array.isArray(tour?.reviews) ? tour.reviews : [];
+  const reviews = Array.isArray(reviewData?.items) ? reviewData.items : [];
   const tabs = [
     { id: 'overview', label: 'Tổng quan' },
     { id: 'itinerary', label: 'Lịch trình' },
     { id: 'services', label: 'Dịch vụ' },
-    { id: 'reviews', label: `Đánh giá (${reviews.length})` },
+    { id: 'reviews', label: reviewData ? `Đánh giá (${reviewData.totalReviews})` : 'Đánh giá' },
   ];
 
   if (loading) {
@@ -319,7 +331,9 @@ export default function TourDetailPage() {
             </section>
           )}
 
-          {activeTab === 'reviews' && reviews.length === 0 && <EmptyTab title="Chưa có đánh giá" description="Tour này chưa nhận được đánh giá công khai từ khách hàng." />}
+          {activeTab === 'reviews' && reviewsError && <div className="customer-state customer-state-error" role="alert"><p>{reviewsError}</p><button type="button" onClick={loadPage}>Thử lại</button></div>}
+          {activeTab === 'reviews' && !reviewsError && reviews.length === 0 && <EmptyTab title="Chưa có đánh giá" description="Tour này chưa nhận được đánh giá công khai từ khách hàng." />}
+          {activeTab === 'reviews' && !reviewsError && reviewData?.totalReviews > 0 && <p><strong>{reviewData.averageRating}/5</strong> · {reviewData.totalReviews} đánh giá</p>}
           {activeTab === 'reviews' && reviews.length > 0 && <section className="tour-public-reviews" role="tabpanel">{reviews.map((review) => <article key={review.id}><div><strong>{review.customerName || 'Khách hàng STS'}</strong><span><Star size={15} />{review.rating}/5</span></div>{review.comment && <p>{review.comment}</p>}</article>)}</section>}
         </div>
 
