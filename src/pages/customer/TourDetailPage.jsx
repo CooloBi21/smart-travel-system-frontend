@@ -32,8 +32,8 @@ function formatDate(value) {
 
 function isBookableDeparture(departure) {
   const departureTime = new Date(departure.departureDate).getTime();
-  const hasCapacity = departure.availableSlots === null ||
-    departure.availableSlots === undefined || Number(departure.availableSlots) > 0;
+  const hasCapacity = departure.availableSlots !== null && departure.availableSlots !== undefined &&
+    Number.isFinite(Number(departure.availableSlots)) && Number(departure.availableSlots) > 0;
   return departure.status === 'SCHEDULED' &&
     Number.isFinite(departureTime) && departureTime > Date.now() && hasCapacity;
 }
@@ -347,7 +347,7 @@ export default function TourDetailPage() {
             {!departureLoading && !departureError && departures.length > 0 && (
               <>
                 <label className="tour-departure-select"><span>Ngày khởi hành</span><select value={selectedDepartureId} onChange={(event) => setSelectedDepartureId(event.target.value)}>{departures.map((departure) => <option key={departure.id} value={departure.id}>{formatDate(departure.departureDate)} · {formatPrice(departure.pricePerPerson)}</option>)}</select></label>
-                {selectedDeparture && <div className="tour-selected-departure"><div><CalendarDays size={18} /><span>Khởi hành<strong>{formatDate(selectedDeparture.departureDate)}</strong></span></div><div><Users size={18} /><span>Tình trạng<strong>{selectedDeparture.availableSlots !== null && selectedDeparture.availableSlots !== undefined ? `Còn ${selectedDeparture.availableSlots} chỗ` : 'Có thể đặt'}</strong></span></div><div className="tour-booking-price"><span>Giá mỗi khách</span><strong>{formatPrice(selectedDeparture.pricePerPerson)}</strong></div></div>}
+                {selectedDeparture && <div className="tour-selected-departure"><div><CalendarDays size={18} /><span>Khởi hành<strong>{formatDate(selectedDeparture.departureDate)}</strong></span></div><div><Users size={18} /><span>Tình trạng<strong>Có thể đặt</strong></span></div><div><Users size={18} /><span>Số chỗ còn lại<strong>{selectedDeparture.availableSlots} chỗ</strong></span></div><div className="tour-booking-price"><span>Giá mỗi khách</span><strong>{formatPrice(selectedDeparture.pricePerPerson)}</strong></div></div>}
                 <Link to={`/tours/${companySlug}/${tourSlug}/booking?departureId=${selectedDepartureId}`} className="tour-booking-button">Đặt tour ngay <ArrowRight size={18} /></Link>
                 <p className="tour-booking-note"><ShieldCheck size={15} />Bạn sẽ xác nhận số khách ở bước tiếp theo.</p>
               </>

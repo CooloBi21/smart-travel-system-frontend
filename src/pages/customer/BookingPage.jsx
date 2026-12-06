@@ -46,9 +46,9 @@ function isBookableDeparture(departure) {
   const departureTime = new Date(
     departure.departureDate,
   ).getTime();
-  const availableSlots = departure.availableSlots ?? departure.capacity;
-  const hasCapacity = availableSlots === null || availableSlots === undefined ||
-    Number(availableSlots) > 0;
+  const availableSlots = departure.availableSlots;
+  const hasCapacity = availableSlots !== null && availableSlots !== undefined &&
+    Number.isFinite(Number(availableSlots)) && Number(availableSlots) > 0;
 
   return (
     departure.status === 'SCHEDULED' &&
@@ -185,9 +185,7 @@ export default function BookingPage() {
       return;
     }
 
-    const availableSlots =
-      departure?.availableSlots ??
-      departure?.capacity;
+    const availableSlots = departure?.availableSlots;
 
     if (
       availableSlots !== undefined &&
@@ -224,7 +222,9 @@ export default function BookingPage() {
       });
     } catch (requestError) {
       setError(
-        requestError.response?.data?.message ||
+        requestError.response?.status === 409
+          ? 'Lịch khởi hành hoặc số chỗ còn lại đã thay đổi. Vui lòng quay lại chọn lịch và kiểm tra số chỗ mới.'
+          : requestError.response?.data?.message ||
           'Không thể tạo booking. Vui lòng thử lại.',
       );
     } finally {
@@ -372,7 +372,7 @@ export default function BookingPage() {
               <input
                 type="number"
                 min="1"
-                max={ departure?.availableSlots ?? departure?.capacity ?? undefined }
+                max={departure?.availableSlots ?? undefined}
                 value={guestCount}
                 onChange={(event) =>
                   setGuestCount(
