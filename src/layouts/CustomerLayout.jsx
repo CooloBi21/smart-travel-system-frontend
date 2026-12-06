@@ -5,7 +5,7 @@ import ChatbotWidget from '../components/chatbot/ChatbotWidget';
 import { useAuth } from '../context/useAuth';
 
 export default function CustomerLayout() {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, user } = useAuth();
 
   return (
     <>
@@ -15,8 +15,8 @@ export default function CustomerLayout() {
         <Outlet />
       </div>
 
-      {!loading && isAuthenticated && (
-        <ChatbotWidget />
+      {!loading && isAuthenticated && user?.roleCode === 'CUSTOMER' && (
+        <ChatbotWidget key={user.id} />
       )}
     </>
   );

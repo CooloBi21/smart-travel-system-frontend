@@ -13,6 +13,8 @@ const EMPTY_FILTERS = {
   category: '',
   travelStyle: '',
   duration: '',
+  minPrice: '',
+  maxPrice: '',
 };
 
 const CATEGORY_LABELS = {
@@ -103,6 +105,12 @@ export default function ExplorePage() {
 
   const filteredTours = useMemo(() => {
     const query = keyword.trim().toLocaleLowerCase('vi');
+    const priceActive = filters.minPrice !== '' || filters.maxPrice !== '';
+    const min = filters.minPrice === '' ? null : Number(filters.minPrice);
+    const max = filters.maxPrice === '' ? null : Number(filters.maxPrice);
+    const invalidPrice = (min !== null && (!Number.isFinite(min) || min < 0)) ||
+      (max !== null && (!Number.isFinite(max) || max < 0)) ||
+      (min !== null && max !== null && min > max);
 
     return tours.filter((tour) => {
       const searchable = [
@@ -118,13 +126,16 @@ export default function ExplorePage() {
         (filters.duration === 'short' && duration <= 3) ||
         (filters.duration === 'medium' && duration >= 4 && duration <= 6) ||
         (filters.duration === 'long' && duration >= 7);
+      const price = tour.minPrice == null || tour.minPrice === '' ? null : Number(tour.minPrice);
+      const priceMatches = !priceActive || (!invalidPrice && price !== null && Number.isFinite(price) &&
+        (min === null || price >= min) && (max === null || price <= max));
 
       return (!query || searchable.includes(query)) &&
         (!filters.company || tour.companyName === filters.company) &&
         (!filters.destination || tour.destinationName === filters.destination) &&
         (!filters.category || tour.categoryCode === filters.category) &&
         (!filters.travelStyle || tour.travelStyle === filters.travelStyle) &&
-        durationMatches;
+        durationMatches && priceMatches;
     });
   }, [filters, keyword, tours]);
 
@@ -170,6 +181,18 @@ export default function ExplorePage() {
           <option value="long">Từ 7 ngày</option>
         </select>
       </label>
+      <label className="explore-filter-field">
+        <span>Giá khởi điểm tối thiểu (đ)</span>
+        <input type="number" min="0" step="1" value={filters.minPrice} onChange={(event) => updateFilter('minPrice', event.target.value)} />
+      </label>
+      <label className="explore-filter-field">
+        <span>Giá khởi điểm tối đa (đ)</span>
+        <input type="number" min="0" step="1" value={filters.maxPrice} onChange={(event) => updateFilter('maxPrice', event.target.value)} />
+      </label>
+      {((filters.minPrice !== '' && Number(filters.minPrice) < 0) ||
+        (filters.maxPrice !== '' && Number(filters.maxPrice) < 0) ||
+        (filters.minPrice !== '' && filters.maxPrice !== '' && Number(filters.minPrice) > Number(filters.maxPrice))) &&
+        <p role="alert">Khoảng giá không hợp lệ. Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu.</p>}
       <button className="explore-reset" type="button" onClick={clearAll} disabled={!keyword && !activeFilterCount}>
         <RotateCcw size={15} /> Xóa bộ lọc
       </button>

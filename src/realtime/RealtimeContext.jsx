@@ -14,12 +14,16 @@ import { RealtimeContext } from './realtime-context';
 
 export function RealtimeProvider({ children }) {
   const { isAuthenticated, user } = useAuth();
+  const token = isAuthenticated ? localStorage.getItem('token') : null;
+  const sessionKey = token && user?.id ? `${user.id}:${user.roleCode}:${token}` : 'guest';
+  return <RealtimeSession key={sessionKey} token={token} user={user}>{children}</RealtimeSession>;
+}
+
+function RealtimeSession({ children, token, user }) {
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-
-    if (!isAuthenticated || !token) {
+    if (!token) {
       disconnectSocket();
       return undefined;
     }
@@ -30,13 +34,16 @@ export function RealtimeProvider({ children }) {
       return undefined;
     }
 
+    let active = true;
     const handleBookingCreated = (payload) => {
-      setNotifications((current) => [
+      if (!active || localStorage.getItem('token') !== token) return;
+      const id = `booking-${payload?.bookingId || Date.now()}`;
+      setNotifications((current) => current.some((item) => item.id === id) ? current : [
         {
-          id: `booking-${payload?.bookingId || Date.now()}`,
+          id,
           type: 'booking.created',
           message:
-            'Đặt tour của bạn đã được tạo thành công.',
+            'Đặt tour đã được tạo và đang chờ thanh toán.',
           payload,
         },
         ...current,
@@ -49,12 +56,14 @@ export function RealtimeProvider({ children }) {
     );
 
     return () => {
+      active = false;
       socket.off(
         'booking.created',
         handleBookingCreated,
       );
+      disconnectSocket();
     };
-  }, [isAuthenticated, user]);
+  }, [token, user?.roleCode]);
 
   const value = useMemo(
     () => ({
