@@ -462,6 +462,7 @@ export default function DashboardPage() {
                   ? 'Chưa có dữ liệu'
                   : formatCurrency(statistics.totalRevenue)}
               </strong>
+              <small>Bao gồm thanh toán mô phỏng và VNPay Sandbox; không phải doanh thu ngân hàng thực nhận.</small>
               {analyticsError && (
                 <small className="company-dashboard-empty" role="status">
                   {analyticsError}
@@ -644,7 +645,7 @@ export default function DashboardPage() {
             <div>
               <h2>Thống kê booking theo tháng</h2>
               <p>
-                Booking theo tháng tạo; thanh toán SUCCESS theo tháng paid_at,
+                Booking theo tháng tạo; thanh toán SUCCESS theo tháng paid_at, bao gồm giao dịch thử nghiệm,
                 múi giờ Việt Nam.
               </p>
             </div>

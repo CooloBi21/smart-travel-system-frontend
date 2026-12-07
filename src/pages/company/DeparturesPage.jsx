@@ -68,6 +68,7 @@ function formatDate(value) {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
+    timeZone: 'Asia/Ho_Chi_Minh',
   }).format(date);
 }
 
@@ -543,9 +544,12 @@ export default function DeparturesPage() {
             <table className="company-table">
               <thead>
                 <tr>
-                  <th>Ngày</th>
+                  <th>Khởi hành</th>
+                  <th>Kết thúc</th>
                   <th>Giá / người</th>
                   <th>Sức chứa tối đa</th>
+                  <th>Đã giữ</th>
+                  <th>Còn lại</th>
                   <th>Trạng thái</th>
                   <th>Thao tác</th>
                 </tr>
@@ -576,6 +580,8 @@ export default function DeparturesPage() {
                             <strong>{formatDate(departure.departureDate)}</strong>
                           </td>
 
+                          <td data-label="Ngày kết thúc">{formatDate(departure.endDate)}</td>
+
                           <td data-label="Giá / người">
                             {formatCurrency(departure.pricePerPerson)} VNĐ
                           </td>
@@ -583,6 +589,9 @@ export default function DeparturesPage() {
                           <td data-label="Sức chứa">
                             {departure.capacity ?? '—'}
                           </td>
+
+                          <td data-label="Đã giữ">{departure.reservedSlots ?? '—'}</td>
+                          <td data-label="Còn lại">{departure.availableSlots ?? '—'}</td>
 
                           <td data-label="Trạng thái">
                             <span
