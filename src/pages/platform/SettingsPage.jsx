@@ -145,6 +145,7 @@ export default function SettingsPage() {
       const payload = {};
 
       for (const field of SETTINGS_FIELDS) {
+        if (field === 'maintenanceMode') continue;
         const value = form[field];
 
         if (value === null || value === undefined) {
@@ -469,15 +470,12 @@ export default function SettingsPage() {
                 <input
                   type="checkbox"
                   name="maintenanceMode"
-                  checked={form.maintenanceMode === true}
-                  onChange={handleChange}
-                  disabled={saving || form.maintenanceMode === null}
+                  checked={false}
+                  disabled
                 />
 
                 <span>
-                  Bật chế độ bảo trì nền tảng
-                  {form.maintenanceMode === null &&
-                    ' (API không trả về giá trị)'}
+                  Chưa hỗ trợ chế độ bảo trì trong phiên bản hiện tại.
                 </span>
               </label>
             </div>

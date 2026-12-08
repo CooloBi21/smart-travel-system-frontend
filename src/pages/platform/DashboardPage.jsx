@@ -420,8 +420,8 @@ export default function DashboardPage() {
 
       {!loading && !error && overview && (
         <p className="platform-dashboard-note">
-          Tổng thanh toán thành công chỉ cộng payment SUCCESS. Phương thức SIMULATED
-          là trạng thái mô phỏng, không được diễn giải là tiền ngân hàng thực nhận.
+          Tổng thanh toán thành công chỉ cộng payment SUCCESS. SIMULATED và VNPay Sandbox
+          là giao dịch thử nghiệm, không phải doanh thu ngân hàng thực nhận.
         </p>
       )}
     </div>

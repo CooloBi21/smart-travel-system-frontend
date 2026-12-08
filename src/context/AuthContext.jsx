@@ -15,6 +15,17 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key === 'token' && event.oldValue !== event.newValue) {
+        setUser(null);
+        window.location.reload();
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  useEffect(() => {
     const restoreSession = async () => {
       const token = localStorage.getItem('token');
 
@@ -25,14 +36,17 @@ export function AuthProvider({ children }) {
 
       try {
         const response = await getMeApi();
+        if (localStorage.getItem('token') !== token) return;
         const currentUser = response?.user || response;
 
         setUser(currentUser);
         localStorage.setItem('user', JSON.stringify(currentUser));
       } catch {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        setUser(null);
+        if (localStorage.getItem('token') === token) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          setUser(null);
+        }
       } finally {
         setLoading(false);
       }

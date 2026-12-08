@@ -128,6 +128,7 @@ export default function CategoriesPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    setSuccessMessage('');
 
     const payload = {
       code: form.code.trim(),

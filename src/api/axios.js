@@ -23,7 +23,9 @@ API.interceptors.request.use(
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const requestAuthorization = error.config?.headers?.Authorization;
+    const currentToken = localStorage.getItem('token');
+    if (error.response?.status === 401 && currentToken && requestAuthorization === `Bearer ${currentToken}`) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
     }
