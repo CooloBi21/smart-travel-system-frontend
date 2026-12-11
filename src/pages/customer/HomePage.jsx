@@ -4,16 +4,9 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { getPublicToursApi } from '../../api/tours.api';
 import TourCard from '../../components/tours/TourCard';
+import useTravelStyles from '../../hooks/useTravelStyles';
 
 import './customer-pages.css';
-
-const QUICK_SEARCHES = [
-  { label: 'Biển', value: 'BEACH' },
-  { label: 'Văn hóa', value: 'CULTURE' },
-  { label: 'Khám phá', value: 'EXPLORE' },
-  { label: 'Nghỉ dưỡng', value: 'RELAX' },
-  { label: 'Phiêu lưu', value: 'ADVENTURE' },
-];
 
 const getTours = (response) => {
   const data = response?.data || response?.tours || response || [];
@@ -21,6 +14,7 @@ const getTours = (response) => {
 };
 
 export default function HomePage() {
+  const { styles } = useTravelStyles();
   const navigate = useNavigate();
   const [keyword, setKeyword] = useState('');
   const [tours, setTours] = useState([]);
@@ -105,9 +99,9 @@ export default function HomePage() {
 
             <div className="home-quick-searches" aria-label="Gợi ý tìm kiếm">
               <span>Gợi ý:</span>
-              {QUICK_SEARCHES.map((item) => (
-                <button type="button" key={item.value} onClick={() => goToExplore(item.value)}>
-                  {item.label}
+              {styles.filter((item) => item.isActive).map((item) => (
+                <button type="button" key={item.code} onClick={() => goToExplore(item.code)}>
+                  {item.name}
                 </button>
               ))}
             </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import useTravelStyles from '../../hooks/useTravelStyles';
 import { LoaderCircle, Save } from 'lucide-react';
 import { getCategoriesApi, getDestinationsApi } from '../../api/reference-data.api';
 import { getPreferencesApi, updatePreferencesApi } from '../../api/recommendations.api';
@@ -77,6 +78,8 @@ const apiMessage = (error, fallback) => {
 };
 
 export default function TravelPreferencesForm({ onSaved }) {
+  const { styles: travelStyles, loading: stylesLoading, error: stylesError } = useTravelStyles();
+  const [originalTravelStyle, setOriginalTravelStyle] = useState('');
   const [form, setForm] = useState(EMPTY_FORM);
   const [categories, setCategories] = useState([]);
   const [destinations, setDestinations] = useState([]);
@@ -90,6 +93,7 @@ export default function TravelPreferencesForm({ onSaved }) {
       .then(([preferences, categoryData, destinationData]) => {
         if (!active) return;
         setForm(toForm(preferences));
+        setOriginalTravelStyle(preferences?.travelStyle || '');
         setCategories(Array.isArray(categoryData) ? categoryData : []);
         setDestinations(Array.isArray(destinationData) ? destinationData : []);
       })
@@ -130,6 +134,7 @@ export default function TravelPreferencesForm({ onSaved }) {
     try {
       const saved = await updatePreferencesApi(payload);
       setForm(toForm(saved));
+      setOriginalTravelStyle(saved?.travelStyle || '');
       setMessage({ type: 'success', text: 'Đã lưu sở thích và cập nhật dữ liệu xếp hạng.' });
       onSaved?.(saved);
     } catch (error) {
@@ -151,7 +156,7 @@ export default function TravelPreferencesForm({ onSaved }) {
         <BudgetField label="Ngân sách tối thiểu" value={form.budgetMin} onChange={(value) => update('budgetMin', value)} />
         <BudgetField label="Ngân sách tối đa" value={form.budgetMax} onChange={(value) => update('budgetMax', value)} placeholder="Không giới hạn" />
         <label>Số ngày mong muốn<input type="number" min="1" max="365" value={form.preferredDurationDays} onChange={(event) => update('preferredDurationDays', event.target.value)} /></label>
-        <label>Phong cách<select value={form.travelStyle} onChange={(event) => update('travelStyle', event.target.value)}><option value="">Chưa chọn</option><option value="BEACH">Biển</option><option value="CULTURE">Văn hóa</option><option value="EXPLORE">Khám phá</option><option value="RELAX">Nghỉ dưỡng</option><option value="ADVENTURE">Phiêu lưu</option></select></label>
+        <label>Phong cách<select value={form.travelStyle} disabled={stylesLoading || Boolean(stylesError)} onChange={(event) => update('travelStyle', event.target.value)}><option value="">Chưa chọn</option>{travelStyles.filter((style) => style.isActive || style.code === originalTravelStyle).map((style) => <option key={style.code} value={style.code}>{style.name}{style.isActive ? '' : ' (ngừng hoạt động, hiện tại)'}</option>)}</select>{stylesError && <small role="alert">{stylesError}</small>}</label>
         <label>Đi cùng ai<select value={form.travelWith} onChange={(event) => update('travelWith', event.target.value)}><option value="">Chưa chọn</option><option value="SOLO">Một mình</option><option value="COUPLE">Cặp đôi</option><option value="FAMILY">Gia đình</option><option value="FRIENDS">Bạn bè</option><option value="GROUP">Theo nhóm</option></select><small>Được lưu trong hồ sơ; chưa tham gia xếp hạng vì tour chưa có thuộc tính nhóm khách.</small></label>
       </div>
       {message.text && <div className={`account-feedback ${message.type}`} role={message.type === 'error' ? 'alert' : 'status'}>{message.text}</div>}

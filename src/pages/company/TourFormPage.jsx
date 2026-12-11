@@ -37,29 +37,7 @@ import {
 } from '../../api/reference-data.api';
 
 import './company-pages.css';
-
-const TRAVEL_STYLES = [
-  {
-    value: 'BEACH',
-    label: 'Biển',
-  },
-  {
-    value: 'CULTURE',
-    label: 'Văn hóa',
-  },
-  {
-    value: 'EXPLORE',
-    label: 'Khám phá',
-  },
-  {
-    value: 'RELAX',
-    label: 'Nghỉ dưỡng',
-  },
-  {
-    value: 'ADVENTURE',
-    label: 'Mạo hiểm',
-  },
-];
+import useTravelStyles from '../../hooks/useTravelStyles';
 
 const SERVICE_CATEGORIES = [
   { value: 'HOTEL', label: 'Khách sạn' },
@@ -77,7 +55,7 @@ const INITIAL_FORM = {
   slug: '',
   description: '',
   durationDays: '1',
-  travelStyle: 'EXPLORE',
+  travelStyle: '',
   cancellationPolicy: '',
 };
 
@@ -99,6 +77,8 @@ export default function TourFormPage() {
   const { tourId } = useParams();
 
   const isEditMode = Boolean(tourId);
+  const { styles: travelStyles, loading: stylesLoading, error: stylesError } = useTravelStyles();
+  const [originalTravelStyle, setOriginalTravelStyle] = useState('');
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
@@ -201,6 +181,7 @@ export default function TourFormPage() {
           throw new Error('Tour không tồn tại.');
         }
 
+        setOriginalTravelStyle(tour.travelStyle || '');
         setForm({
           destinationId:
             tour.destinationId?.toString() || '',
@@ -212,7 +193,7 @@ export default function TourFormPage() {
           durationDays:
             tour.durationDays?.toString() || '1',
           travelStyle:
-            tour.travelStyle || 'EXPLORE',
+            tour.travelStyle || '',
           cancellationPolicy:
             tour.cancellationPolicy || '',
         });
@@ -839,16 +820,19 @@ export default function TourFormPage() {
                   value={form.travelStyle}
                   onChange={handleChange}
                   required
+                  disabled={stylesLoading || Boolean(stylesError)}
                 >
-                  {TRAVEL_STYLES.map((style) => (
+                  <option value="">Chọn phong cách</option>
+                  {travelStyles.filter((style) => style.isActive || (isEditMode && style.code === originalTravelStyle)).map((style) => (
                     <option
-                      key={style.value}
-                      value={style.value}
+                      key={style.code}
+                      value={style.code}
                     >
-                      {style.label}
+                      {style.name}{style.isActive ? '' : ' (ngừng hoạt động, hiện tại)'}
                     </option>
                   ))}
                 </select>
+                {stylesError && <small role="alert">{stylesError}</small>}
               </div>
 
               <div className="company-form-field full">

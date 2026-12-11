@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import useTravelStyles from '../../hooks/useTravelStyles';
 import { Link, useParams } from 'react-router-dom';
 import FavoriteButton from '../../components/customer/FavoriteButton';
 import { getPublicTourReviewsApi } from '../../api/reviews.api';
@@ -126,6 +127,7 @@ function EmptyTab({ title, description }) {
 }
 
 export default function TourDetailPage() {
+  const { label: styleLabel } = useTravelStyles();
   const { companySlug, tourSlug } = useParams();
   const [tour, setTour] = useState(null);
   const [departures, setDepartures] = useState([]);
@@ -271,7 +273,7 @@ export default function TourDetailPage() {
         <div>
           <div className="tour-detail-overline">
             <span>{tour.categoryCode || 'TOUR'}</span>
-            {tour.travelStyle && <span><Sparkles size={13} />{tour.travelStyle}</span>}
+            {tour.travelStyle && <span><Sparkles size={13} />{styleLabel(tour.travelStyle)}</span>}
           </div>
           <h1>{tour.title}</h1>
           <FavoriteButton tourId={tour.id} />
@@ -304,7 +306,7 @@ export default function TourDetailPage() {
               <div className="tour-facts">
                 <div><MapPin size={20} /><span>Điểm đến<strong>{tour.destinationName || 'Chưa xác định'}</strong></span></div>
                 <div><Clock3 size={20} /><span>Thời lượng<strong>{tour.durationDays || '--'} ngày</strong></span></div>
-                <div><Sparkles size={20} /><span>Phong cách<strong>{tour.travelStyle || 'Chưa xác định'}</strong></span></div>
+                <div><Sparkles size={20} /><span>Phong cách<strong>{tour.travelStyle ? styleLabel(tour.travelStyle) : 'Chưa xác định'}</strong></span></div>
                 <div><Building2 size={20} /><span>Đơn vị tổ chức<strong>{tour.companyName || companySlug}</strong></span></div>
               </div>
               {tour.cancellationPolicy && <div className="tour-cancellation-policy"><ShieldCheck size={22} /><div><strong>Chính sách hủy</strong><p>{tour.cancellationPolicy}</p></div></div>}

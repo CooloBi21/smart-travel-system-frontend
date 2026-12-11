@@ -28,6 +28,7 @@ export default function PlatformLayout() {
     if (location.pathname.startsWith('/platform/companies')) return 'Quản lý doanh nghiệp';
     if (location.pathname.startsWith('/platform/categories')) return 'Quản lý danh mục';
     if (location.pathname.startsWith('/platform/destinations')) return 'Quản lý điểm đến';
+    if (location.pathname.startsWith('/platform/travel-styles')) return 'Phong cách du lịch';
     if (location.pathname.startsWith('/platform/analytics')) return 'Phân tích nền tảng';
     if (location.pathname.startsWith('/platform/settings')) return 'Cài đặt hệ thống';
     return 'Tổng quan nền tảng';
@@ -108,6 +109,7 @@ export default function PlatformLayout() {
             </NavLink>
 
             <NavLink to="/platform/destinations" onClick={() => setSidebarOpen(false)} className={({ isActive }) => `platform-nav-link${isActive ? ' active' : ''}`}><MapPin size={18} /> Điểm đến</NavLink>
+            <NavLink to="/platform/travel-styles" onClick={() => setSidebarOpen(false)} className={({ isActive }) => `platform-nav-link${isActive ? ' active' : ''}`}><Compass size={18} /> Phong cách du lịch</NavLink>
 
             <NavLink
               to="/platform/analytics"

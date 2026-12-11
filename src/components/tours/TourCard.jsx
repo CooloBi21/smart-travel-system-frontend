@@ -3,7 +3,10 @@ import { MapPin, Clock3, ArrowRight, Sparkles, Building2 } from 'lucide-react';
 import './tour-card.css';
 import FavoriteButton from '../customer/FavoriteButton';
 
+import useTravelStyles from '../../hooks/useTravelStyles';
+
 export default function TourCard({ tour, variant = 'grid' }) {
+  const { label: styleLabel } = useTravelStyles();
   const {
     companySlug,
     slug,
@@ -36,7 +39,7 @@ export default function TourCard({ tour, variant = 'grid' }) {
           <MapPin size={34} strokeWidth={1.6} />
           <span>{destinationName || 'Điểm đến'}</span>
         </div>
-        {travelStyle && <span className="tour-card-badge"><Sparkles size={13} />{travelStyle}</span>}
+        {travelStyle && <span className="tour-card-badge"><Sparkles size={13} />{styleLabel(travelStyle)}</span>}
       </div>
 
       <div className="tour-card-content">

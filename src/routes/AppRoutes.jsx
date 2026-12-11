@@ -28,6 +28,7 @@ import CompanyProfilePage from '../pages/company/CompanyProfilePage';
 
 import PlatformDashboardPage from '../pages/platform/DashboardPage';
 import DestinationsPage from '../pages/platform/DestinationsPage';
+import TravelStylesPage from '../pages/platform/TravelStylesPage';
 import CompaniesPage from '../pages/platform/CompaniesPage';
 import CategoriesPage from '../pages/platform/CategoriesPage';
 import AnalyticsPage from '../pages/platform/AnalyticsPage';
@@ -86,6 +87,7 @@ export default function AppRoutes() {
           <Route path="/platform/companies" element={<CompaniesPage />} />
           <Route path="/platform/categories" element={<CategoriesPage />} />
           <Route path="/platform/destinations" element={<DestinationsPage />} />
+          <Route path="/platform/travel-styles" element={<TravelStylesPage />} />
           <Route path="/platform/analytics" element={<AnalyticsPage />} />
           <Route path="/platform/settings" element={<SettingsPage />} />
         </Route>

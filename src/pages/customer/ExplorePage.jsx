@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { getPublicToursApi } from '../../api/tours.api';
 import TourCard from '../../components/tours/TourCard';
 import PageContainer from '../../components/layout/PageContainer';
+import useTravelStyles from '../../hooks/useTravelStyles';
 import './customer-pages.css';
 
 const EMPTY_FILTERS = {
@@ -23,17 +24,9 @@ const CATEGORY_LABELS = {
   CUSTOM_TOUR: 'Tour thiết kế riêng',
 };
 
-const TRAVEL_STYLE_LABELS = {
-  BEACH: 'Biển',
-  CULTURE: 'Văn hóa',
-  EXPLORE: 'Khám phá',
-  RELAX: 'Nghỉ dưỡng',
-  ADVENTURE: 'Phiêu lưu',
-};
-
-const getFilterOptionLabel = (field, value) => {
+const getFilterOptionLabel = (field, value, styleLabel) => {
   if (field === 'category') return CATEGORY_LABELS[value] || value;
-  if (field === 'travelStyle') return TRAVEL_STYLE_LABELS[value] || value;
+  if (field === 'travelStyle') return styleLabel(value);
   return value;
 };
 
@@ -43,6 +36,7 @@ const normalizeTours = (response) => {
 };
 
 export default function ExplorePage() {
+  const { label: styleLabel } = useTravelStyles();
   const [searchParams, setSearchParams] = useSearchParams();
   const [tours, setTours] = useState([]);
   const keyword = searchParams.get('q') || '';
@@ -166,7 +160,7 @@ export default function ExplorePage() {
             <option value="">Tất cả</option>
             {values.map((value) => (
               <option key={value} value={value}>
-                {getFilterOptionLabel(field, value)}
+                {getFilterOptionLabel(field, value, styleLabel)}
               </option>
             ))}
           </select>

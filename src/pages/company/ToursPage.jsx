@@ -16,6 +16,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 
 import PageContainer from '../../components/layout/PageContainer';
+import useTravelStyles from '../../hooks/useTravelStyles';
 import {
   archiveMyTourApi,
   getMyToursApi,
@@ -48,14 +49,6 @@ const STATUS_CONFIG = {
   },
 };
 
-const TRAVEL_STYLE_LABELS = {
-  BEACH: 'Biển',
-  CULTURE: 'Văn hóa',
-  EXPLORE: 'Khám phá',
-  RELAX: 'Nghỉ dưỡng',
-  ADVENTURE: 'Mạo hiểm',
-};
-
 function formatDate(value) {
   if (!value) {
     return '—';
@@ -86,6 +79,7 @@ function StatusBadge({ status }) {
 }
 
 export default function ToursPage() {
+  const { styles: travelStyles, label: styleLabel } = useTravelStyles();
   const navigate = useNavigate();
 
   const [tours, setTours] = useState([]);
@@ -150,7 +144,7 @@ export default function ToursPage() {
         tour.title?.toLowerCase().includes(keyword) ||
         tour.slug?.toLowerCase().includes(keyword) ||
         tour.description?.toLowerCase().includes(keyword) ||
-        TRAVEL_STYLE_LABELS[tour.travelStyle]
+        (travelStyles.find((style) => style.code === tour.travelStyle)?.name || tour.travelStyle)
           ?.toLowerCase()
           .includes(keyword);
 
@@ -160,7 +154,7 @@ export default function ToursPage() {
 
       return matchesSearch && matchesStatus;
     });
-  }, [tours, search, statusFilter]);
+  }, [tours, search, statusFilter, travelStyles]);
 
   const statistics = useMemo(
     () => ({
@@ -486,8 +480,7 @@ export default function ToursPage() {
 
                         <td data-label="Phong cách">
                           <span className="company-tour-style">
-                            {TRAVEL_STYLE_LABELS[tour.travelStyle] ||
-                              tour.travelStyle ||
+                            {styleLabel(tour.travelStyle) ||
                               '—'}
                           </span>
                         </td>
