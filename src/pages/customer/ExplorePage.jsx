@@ -3,6 +3,8 @@ import { Compass, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 
 import { getPublicToursApi } from '../../api/tours.api';
+import { recordBehaviorApi } from '../../api/behavior.api';
+import { useAuth } from '../../context/useAuth';
 import TourCard from '../../components/tours/TourCard';
 import PageContainer from '../../components/layout/PageContainer';
 import useTravelStyles from '../../hooks/useTravelStyles';
@@ -36,6 +38,7 @@ const normalizeTours = (response) => {
 };
 
 export default function ExplorePage() {
+  const { user, isAuthenticated } = useAuth();
   const { label: styleLabel } = useTravelStyles();
   const [searchParams, setSearchParams] = useSearchParams();
   const [tours, setTours] = useState([]);
@@ -44,6 +47,12 @@ export default function ExplorePage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!isAuthenticated || user?.roleCode !== 'CUSTOMER' || !keyword.trim()) return undefined;
+    const timer = setTimeout(() => { recordBehaviorApi('SEARCH').catch(() => {}); }, 800);
+    return () => clearTimeout(timer);
+  }, [isAuthenticated, user?.id, user?.roleCode, keyword]);
 
   const loadTours = useCallback(async () => {
     try {

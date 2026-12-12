@@ -3,6 +3,8 @@ import useTravelStyles from '../../hooks/useTravelStyles';
 import { Link, useParams } from 'react-router-dom';
 import FavoriteButton from '../../components/customer/FavoriteButton';
 import { getPublicTourReviewsApi } from '../../api/reviews.api';
+import { recordBehaviorApi } from '../../api/behavior.api';
+import { useAuth } from '../../context/useAuth';
 import {
   ArrowLeft, ArrowRight, Building2, CalendarDays, Check, Clock3, Compass,
   Image as ImageIcon, Maximize2, MapPin, ShieldCheck, Sparkles, Star, Users, X,
@@ -127,6 +129,7 @@ function EmptyTab({ title, description }) {
 }
 
 export default function TourDetailPage() {
+  const { user, isAuthenticated } = useAuth();
   const { label: styleLabel } = useTravelStyles();
   const { companySlug, tourSlug } = useParams();
   const [tour, setTour] = useState(null);
@@ -146,6 +149,12 @@ export default function TourDetailPage() {
   const [imagesError, setImagesError] = useState('');
   const [reviewData, setReviewData] = useState(null);
   const [reviewsError, setReviewsError] = useState('');
+
+  useEffect(() => {
+    if (isAuthenticated && user?.roleCode === 'CUSTOMER' && tour?.id && tour.slug === tourSlug) {
+      recordBehaviorApi('VIEW', tour.id).catch(() => {});
+    }
+  }, [isAuthenticated, user?.id, user?.roleCode, tour?.id, tour?.slug, tourSlug]);
 
   const fetchPage = useCallback(() => Promise.allSettled([
       getPublicTourApi(companySlug, tourSlug),
