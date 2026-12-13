@@ -3310,6 +3310,49 @@
     gap: 24px;
 }
 
+.recommendation-filter-choice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-bottom: 24px;
+}
+
+.recommendation-filter-choice p {
+    flex: 1 1 280px;
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.recommendation-filter-choice .secondary-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    white-space: normal;
+}
+
+.recommendation-differences {
+    margin-top: 16px;
+    padding-left: 12px;
+    border-left: 3px solid #b45309;
+    color: #854d0e;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.recommendation-differences ul {
+    margin: 4px 0 0;
+    padding-left: 20px;
+}
+
+.recommendation-comparison-notice {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
 .recommendation-preferences {
     max-width: none;
     margin: 0 0 28px;

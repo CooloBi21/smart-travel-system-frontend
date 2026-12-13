@@ -9,8 +9,9 @@ import {
   RefreshCw,
 } from 'lucide-react';
 
-import { getRecommendationsApi } from '../../api/recommendations.api';
+import { getPreferencesApi, getRecommendationsApi } from '../../api/recommendations.api';
 import TravelPreferencesForm from '../../components/customer/TravelPreferencesForm';
+import { formatCompatibilityScore, getPreferenceDifferences } from './recommendation-comparison';
 import './customer-pages.css';
 
 function formatPrice(value) {
@@ -63,6 +64,7 @@ export default function RecommendationPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [meta, setMeta] = useState(null);
+  const [savedPreferences, setSavedPreferences] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -72,7 +74,10 @@ export default function RecommendationPage() {
       try {
         setLoading(true);
         setError('');
-        const response = await getRecommendationsApi();
+        const [response, preferences] = await Promise.all([
+          getRecommendationsApi(),
+          getPreferencesApi().catch(() => null),
+        ]);
 
         if (!mounted) return;
 
@@ -86,6 +91,7 @@ export default function RecommendationPage() {
 
         setRecommendations(items);
         setMeta(response?.meta || null);
+        setSavedPreferences(preferences);
       } catch (err) {
         if (mounted) {
           setError(err.response?.data?.message || 'Không thể tải gợi ý tour.');
@@ -129,11 +135,20 @@ export default function RecommendationPage() {
           <Sparkles size={22} />
           <div>
             <h2>Sở thích du lịch của bạn</h2>
-            <p>Lưu thay đổi để STS xếp hạng lại các tour đang mở bán.</p>
+            <p>Sở thích là ưu tiên xếp hạng, không phải bộ lọc bắt buộc. Tour gợi ý có thể khác điểm đến, ngân sách hoặc số ngày mong muốn.</p>
           </div>
         </div>
         <TravelPreferencesForm onSaved={() => setReloadKey((value) => value + 1)} />
       </section>
+
+      <section className="recommendation-filter-choice" aria-label="Lọc tour theo tiêu chí">
+        <p>Muốn giới hạn kết quả? Khám phá có bộ lọc điểm đến, giá khởi điểm và nhóm thời lượng (không phải số ngày chính xác).</p>
+        <Link to="/explore" className="secondary-button">Lọc tour tại Khám phá <ArrowRight size={16} /></Link>
+      </section>
+
+      {!loading && !error && !savedPreferences && (
+        <p className="recommendation-comparison-notice" role="status">Chưa tải được sở thích đã lưu để đối chiếu từng tour. Bạn vẫn có thể xem gợi ý và thử tải lại trang.</p>
+      )}
 
       {loading && (
         <div className="state-message recommendation-state">
@@ -169,7 +184,8 @@ export default function RecommendationPage() {
         <section className="recommendation-grid">
           {recommendations.map((item, index) => {
             const tour = getTourFromRecommendation(item);
-            const score = getRecommendationScore(item);
+            const score = formatCompatibilityScore(getRecommendationScore(item));
+            const differences = getPreferenceDifferences(tour, savedPreferences);
             const destination = getDestination(tour);
             const duration = getDuration(tour);
             const price = getPrice(tour);
@@ -192,8 +208,8 @@ export default function RecommendationPage() {
                 <div className="recommendation-card-top">
                   <span className="recommendation-rank">#{index + 1}</span>
                   {score !== null && (
-                    <span className="recommendation-score">
-                      Điểm tương thích {Math.round(Number(score) * 100)}/100
+                    <span className="recommendation-score" title="Điểm tổng hợp để xếp hạng, không phải tỷ lệ đáp ứng tất cả tiêu chí hay xác suất hài lòng.">
+                      Điểm tương thích {score}
                     </span>
                   )}
                 </div>
@@ -205,6 +221,12 @@ export default function RecommendationPage() {
                     {duration && <span><Clock3 size={16} />{duration} ngày</span>}
                     {price !== null && <span><Wallet size={16} />{formatPrice(price)}</span>}
                   </div>
+                  {differences.length > 0 && (
+                    <div className="recommendation-differences">
+                      <strong>So với sở thích đã lưu</strong>
+                      <ul>{differences.map((difference) => <li key={difference}>{difference}</li>)}</ul>
+                    </div>
+                  )}
                   {item?.reason && (
                     <div className="recommendation-reason">
                       <Sparkles size={18} aria-hidden="true" />
