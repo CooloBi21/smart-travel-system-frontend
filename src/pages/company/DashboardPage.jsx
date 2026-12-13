@@ -1,4 +1,5 @@
 import DemandForecastPanel from '../DemandForecastPanel';
+import AnalyticsInsights from '../AnalyticsInsights';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -74,6 +75,7 @@ export default function DashboardPage() {
     overview: {},
     bookingStatuses: [],
     monthlyBookings: [],
+    insights: null,
   });
 
   const [loading, setLoading] = useState(true);
@@ -144,6 +146,7 @@ export default function DashboardPage() {
             )
               ? analyticsResponse.monthlyBookings
               : [],
+            insights: analyticsResponse?.insights ?? null,
           });
           setAnalyticsError('');
         } catch (requestError) {
@@ -155,6 +158,7 @@ export default function DashboardPage() {
             overview: {},
             bookingStatuses: [],
             monthlyBookings: [],
+            insights: null,
           });
           setAnalyticsError(
             requestError?.response?.data?.message ||
@@ -646,6 +650,8 @@ export default function DashboardPage() {
         </section>
 
         <DemandForecastPanel scope="COMPANY" className="company-dashboard-card" />
+
+        {!analyticsError && <AnalyticsInsights insights={analytics.insights} className="company-dashboard-card" />}
 
         <section className="company-dashboard-card">
           <div className="company-dashboard-card-header">

@@ -1,0 +1,11 @@
+.sts-insight-section { min-width: 0; margin-top: 20px; }
+.sts-insight-section h2 { margin: 0; font-size: 18px; color: var(--text); }
+.sts-insight-note, .sts-insight-empty { margin: 8px 0 16px; color: var(--muted); line-height: 1.55; }
+.sts-insight-list { display: grid; gap: 12px; }
+.sts-insight-row { min-width: 0; }
+.sts-insight-line { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; line-height: 1.5; }
+.sts-insight-line span { min-width: 0; overflow-wrap: anywhere; }
+.sts-insight-line strong { flex: 0 0 auto; text-align: right; font-size: 14px; }
+.sts-insight-track { height: 6px; margin-top: 5px; background: #e4e9e8; border-radius: 3px; overflow: hidden; }
+.sts-insight-track span { display: block; height: 100%; background: #0f766e; border-radius: 3px; }
+@media (max-width: 480px) { .sts-insight-line { align-items: flex-start; flex-direction: column; gap: 1px; } .sts-insight-line strong { text-align: left; } }
