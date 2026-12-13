@@ -561,7 +561,7 @@ export default function PaymentPage() {
                       <span>Thanh toán thử nghiệm phục vụ đồ án.</span>
                     </span>
                   </div>
-                  <div className="payment-demo-note" role="note">Không phát sinh giao dịch tiền thật. VNPay hiện chưa khả dụng.</div>
+                  <div className="payment-demo-note" role="note">Đây chỉ là thanh toán mô phỏng: không phát sinh giao dịch tiền thật hoặc cam kết cung cấp dịch vụ thật. VNPay không được sử dụng.</div>
                 </div>
                 <p className="payment-demo-note payment-sandbox-note"><LockKeyhole size={15} /> Chỉ xác nhận thành công sau khi Backend ghi nhận payment và booking.</p>
               </div>
