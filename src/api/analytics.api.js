@@ -11,3 +11,13 @@ export const getCompanyAnalyticsApi = async () => {
 
   return response.data;
 };
+
+export const getPlatformForecastApi = async () => {
+  const response = await API.get('/analytics/platform/forecast');
+  return response.data;
+};
+
+export const getCompanyForecastApi = async () => {
+  const response = await API.get('/analytics/company/forecast');
+  return response.data;
+};

@@ -1,4 +1,4 @@
-
+import DemandForecastPanel from '../DemandForecastPanel';
 import { useCallback, useEffect, useState } from 'react';
 import {
   BarChart3,
@@ -382,6 +382,8 @@ export default function AnalyticsPage() {
               </p>
             </section>
           </div>
+
+          <DemandForecastPanel scope="PLATFORM" className="platform-section" />
 
           <section className="platform-section platform-analytics-monthly">
             <div className="platform-section-header">

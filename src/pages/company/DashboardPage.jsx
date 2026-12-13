@@ -1,3 +1,4 @@
+import DemandForecastPanel from '../DemandForecastPanel';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -643,6 +644,8 @@ export default function DashboardPage() {
             </p>
           )}
         </section>
+
+        <DemandForecastPanel scope="COMPANY" className="company-dashboard-card" />
 
         <section className="company-dashboard-card">
           <div className="company-dashboard-card-header">
