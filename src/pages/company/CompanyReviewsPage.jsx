@@ -1,7 +1,7 @@
-
 import { useCallback, useEffect, useState } from 'react';
 import { MessageSquareText, RefreshCw, Star } from 'lucide-react';
 import { getCompanyReviewsApi } from '../../api/reviews.api';
+import { getSentimentLabel, getCompanySentimentClass, getSentimentModelName, formatConfidence } from '../review-sentiment.js';
 import './company-pages.css';
 
 function formatDate(value) {
@@ -33,16 +33,6 @@ function RatingStars({ rating }) {
       </span>
     </span>
   );
-}
-
-function getSentimentLabel(label) {
-  const labels = {
-    POSITIVE: 'Tích cực',
-    NEUTRAL: 'Trung lập',
-    NEGATIVE: 'Tiêu cực',
-  };
-
-  return labels[label] || 'Chưa phân tích';
 }
 
 export default function CompanyReviewsPage() {
@@ -119,7 +109,7 @@ export default function CompanyReviewsPage() {
           <h1>Đánh giá khách hàng</h1>
           <p>
             Theo dõi phản hồi và mức độ hài lòng của khách hàng
-            đối với các tour của công ty.
+            đối với các tour của công ty. Cảm xúc được phân tích từ nội dung, độc lập với số sao; điểm tin cậy quy ước không phải xác suất chính xác.
           </p>
         </div>
 
@@ -280,12 +270,18 @@ export default function CompanyReviewsPage() {
 
                         <td data-label="Cảm xúc">
                           <span
-                            className={`company-review-sentiment sentiment-${String(
-                              review.sentimentLabel || 'unknown',
-                            ).toLowerCase()}`}
+                            className={`company-review-sentiment ${getCompanySentimentClass(review.sentimentLabel)}`}
                           >
                             {getSentimentLabel(review.sentimentLabel)}
                           </span>
+                          <div>
+                            <small title={review.sentimentModelVersion || undefined}>
+                              Model: {getSentimentModelName(review.sentimentModelVersion)}
+                            </small>
+                          </div>
+                          <div>
+                            <small>Điểm tin cậy: {formatConfidence(review.sentimentConfidence, review.sentimentModelVersion)}</small>
+                          </div>
                         </td>
 
                         <td data-label="Ngày đánh giá">{formatDate(review.createdAt)}</td>

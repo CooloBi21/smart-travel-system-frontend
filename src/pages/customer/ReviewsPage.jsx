@@ -13,6 +13,7 @@ import {
   getMyReviewsApi,
   updateReviewApi,
 } from '../../api/reviews.api';
+import { getSentimentLabel, getSentimentModelName, formatConfidence } from '../review-sentiment.js';
 import './customer-pages.css';
 
 function formatDate(value) {
@@ -33,19 +34,6 @@ function formatDate(value) {
   });
 }
 
-function getSentimentLabel(label) {
-  switch (label) {
-    case 'POSITIVE':
-      return 'Tích cực';
-    case 'NEGATIVE':
-      return 'Tiêu cực';
-    case 'NEUTRAL':
-      return 'Trung lập';
-    default:
-      return 'Chưa phân tích';
-  }
-}
-
 function getSentimentClass(label) {
   switch (label) {
     case 'POSITIVE':
@@ -57,14 +45,6 @@ function getSentimentClass(label) {
     default:
       return 'status-default';
   }
-}
-
-function formatConfidence(value) {
-  if (value === null || value === undefined) {
-    return 'Chưa xác định';
-  }
-
-  return `${(Number(value) * 100).toFixed(1)}%`;
 }
 
 function renderStars(rating) {
@@ -199,7 +179,7 @@ export default function ReviewsPage() {
           <h1>Đánh giá của tôi</h1>
 
           <p>
-            Xem và chỉnh sửa đánh giá bạn đã gửi cho các tour.
+            Xem và chỉnh sửa đánh giá bạn đã gửi cho các tour. Cảm xúc được phân tích từ nội dung, độc lập với số sao; điểm tin cậy quy ước không phải xác suất chính xác.
           </p>
         </div>
 
@@ -384,16 +364,18 @@ export default function ReviewsPage() {
 
                 <div className="booking-card-footer review-analysis-footer">
                   <span>
-                    Độ tin cậy:{' '}
+                    Điểm tin cậy:{' '}
                     <strong>
-                      {formatConfidence(review.sentimentConfidence)}
+                      {formatConfidence(review.sentimentConfidence, review.sentimentModelVersion)}
                     </strong>
                   </span>
 
                   <span>
                     Model:{' '}
                     <strong>
-                      {review.sentimentModelVersion || 'Chưa xác định'}
+                      {getSentimentModelName(review.sentimentModelVersion)}
+                       {review.sentimentModelVersion && getSentimentModelName(review.sentimentModelVersion) !== review.sentimentModelVersion
+                         ? ` · ${review.sentimentModelVersion}` : ''}
                     </strong>
                   </span>
                 </div>
