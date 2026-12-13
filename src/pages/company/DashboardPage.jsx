@@ -26,11 +26,12 @@ import { getCompanyReviewsApi } from '../../api/reviews.api';
 import './company-pages.css';
 
 function formatCurrency(value) {
+  if (value === null || value === undefined || value === '' || !Number.isFinite(Number(value))) return '—';
   return new Intl.NumberFormat('vi-VN', {
     style: 'currency',
     currency: 'VND',
     maximumFractionDigits: 0,
-  }).format(Number(value) || 0);
+  }).format(Number(value));
 }
 
 function normalizeList(response) {
@@ -217,9 +218,10 @@ export default function DashboardPage() {
         overview.cancelledBookings ?? countBookings('CANCELLED'),
       ),
       totalRevenue:
-        overview.totalRevenue == null
+        overview.totalSuccessfulPaymentValue == null
           ? null
-          : Number(overview.totalRevenue),
+          : Number(overview.totalSuccessfulPaymentValue),
+      simulatedPaymentValue: overview.simulatedPaymentValue == null ? null : Number(overview.simulatedPaymentValue),
       totalBookingValue:
         overview.totalBookingValue == null
           ? null
@@ -463,6 +465,8 @@ export default function DashboardPage() {
                   : formatCurrency(statistics.totalRevenue)}
               </strong>
               <small>Bao gồm thanh toán mô phỏng và VNPay Sandbox; không phải doanh thu ngân hàng thực nhận.</small>
+              <small>Doanh thu thực tế: Chưa xác minh.</small>
+              {statistics.simulatedPaymentValue !== null && <small>Mô phỏng: {formatCurrency(statistics.simulatedPaymentValue)}</small>}
               {analyticsError && (
                 <small className="company-dashboard-empty" role="status">
                   {analyticsError}

@@ -149,7 +149,7 @@ export default function DashboardPage() {
       overview?.totalTours,
       overview?.totalCustomers,
       overview?.totalBookings,
-      overview?.totalRevenue,
+      overview?.totalSuccessfulPaymentValue,
     ].every((value) => value === 0);
 
   const metrics = [
@@ -236,11 +236,18 @@ export default function DashboardPage() {
     },
     {
       label: 'Tổng thanh toán thành công',
-      value: overview?.totalRevenue,
+      value: overview?.totalSuccessfulPaymentValue,
       icon: CircleDollarSign,
       group: 'analytics',
       currency: true,
       primary: true,
+    },
+    {
+      label: 'Thanh toán mô phỏng thành công',
+      value: overview?.simulatedPaymentValue,
+      icon: CircleDollarSign,
+      group: 'analytics',
+      currency: true,
     },
   ];
 
@@ -422,6 +429,7 @@ export default function DashboardPage() {
         <p className="platform-dashboard-note">
           Tổng thanh toán thành công chỉ cộng payment SUCCESS. SIMULATED và VNPay Sandbox
           là giao dịch thử nghiệm, không phải doanh thu ngân hàng thực nhận.
+          Doanh thu thực tế: Chưa xác minh.
         </p>
       )}
     </div>

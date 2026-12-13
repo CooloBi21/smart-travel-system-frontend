@@ -378,6 +378,7 @@ export default function AnalyticsPage() {
               <p className="platform-analytics-note is-payment-note">
                 SIMULATED và VNPay Sandbox xác nhận luồng thanh toán thử nghiệm trong
                 hệ thống, không đồng nghĩa với doanh thu ngân hàng thực nhận.
+                Doanh thu thực tế: Chưa xác minh.
               </p>
             </section>
           </div>
