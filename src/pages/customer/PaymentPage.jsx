@@ -11,8 +11,9 @@ import {
 } from 'lucide-react';
 import { getBookingApi } from '../../api/bookings.api';
 import {
-  createVnpayPaymentApi,
+  createPaymentApi,
   reconcileVnpayPaymentApi,
+  simulatePaymentApi,
 } from '../../api/payments.api';
 import './customer-pages.css';
 
@@ -110,7 +111,7 @@ export default function PaymentPage() {
   const [verificationMessage, setVerificationMessage] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const autoReconciledPaymentRef = useRef(null);
-  const success = payment?.status === 'SUCCESS';
+  const success = payment?.status === 'SUCCESS' && booking?.status === 'CONFIRMED';
 
   useEffect(() => {
     let cancelled = false;
@@ -219,22 +220,27 @@ export default function PaymentPage() {
       setProcessing(true);
       setError('');
 
-      const paymentResponse = await createVnpayPaymentApi({
-        bookingId: Number(booking.id),
-      });
-
-      const createdPayment =
-        paymentResponse?.payment ||
-        paymentResponse;
-
-      setPayment(createdPayment);
-
-      if (!createdPayment?.id || !paymentResponse?.paymentUrl) {
-        throw new Error(
-          'Không nhận được URL thanh toán VNPay từ backend.',
-        );
+      let pendingPayment = booking.payment;
+      if (!(pendingPayment?.paymentMethod === 'SIMULATED' && pendingPayment?.status === 'PENDING')) {
+        const response = await createPaymentApi({ bookingId: Number(booking.id) });
+        pendingPayment = response?.payment || response;
       }
-      window.location.assign(paymentResponse.paymentUrl);
+      if (!pendingPayment?.id || pendingPayment.paymentMethod !== 'SIMULATED' || pendingPayment.status !== 'PENDING') {
+        throw new Error('Backend không trả về payment mô phỏng đang chờ hợp lệ.');
+      }
+
+      const paidPayment = await simulatePaymentApi(pendingPayment.id, 'SUCCESS');
+      if (paidPayment?.status !== 'SUCCESS' || paidPayment?.paymentMethod !== 'SIMULATED') {
+        throw new Error('Backend chưa xác nhận thanh toán mô phỏng thành công.');
+      }
+
+      const response = await getBookingApi(booking.id);
+      const confirmedBooking = response?.booking || response;
+      if (confirmedBooking?.status !== 'CONFIRMED' || confirmedBooking?.payment?.status !== 'SUCCESS') {
+        throw new Error('Backend chưa xác nhận đồng thời payment và booking. Vui lòng tải lại để kiểm tra.');
+      }
+      setBooking(confirmedBooking);
+      setPayment(confirmedBooking.payment);
 
     } catch (requestError) {
       setError(
@@ -242,6 +248,7 @@ export default function PaymentPage() {
           requestError.message ||
           'Thanh toán thất bại. Vui lòng thử lại.',
       );
+      setReloadKey((value) => value + 1);
     } finally {
       setProcessing(false);
     }
@@ -547,15 +554,16 @@ export default function PaymentPage() {
                 <h2>Phương thức thanh toán</h2>
                 <div className="payment-method-options">
                   <div className="payment-method-option selected" role="status">
-                    <input type="radio" checked readOnly aria-label="VNPay Sandbox" />
+                    <input type="radio" checked readOnly aria-label="Thanh toán mô phỏng" />
                     <span className="payment-method-icon"><Landmark size={22} /></span>
                     <span className="payment-method-copy">
-                      <strong>VNPay Sandbox</strong>
-                      <span>Thanh toán bằng tài khoản hoặc thẻ test chính thức của VNPay.</span>
+                      <strong>Thanh toán mô phỏng (SIMULATED)</strong>
+                      <span>Thanh toán thử nghiệm phục vụ đồ án.</span>
                     </span>
                   </div>
+                  <div className="payment-demo-note" role="note">Không phát sinh giao dịch tiền thật. VNPay hiện chưa khả dụng.</div>
                 </div>
-                <p className="payment-demo-note payment-sandbox-note"><LockKeyhole size={15} /> Đây là môi trường thử nghiệm. Sandbox không chuyển tiền thật; trạng thái thành công chỉ hiển thị sau khi backend xác minh với VNPay.</p>
+                <p className="payment-demo-note payment-sandbox-note"><LockKeyhole size={15} /> Chỉ xác nhận thành công sau khi Backend ghi nhận payment và booking.</p>
               </div>
 
               {payment?.status === 'PENDING' && payment?.paymentMethod === 'VNPAY' ? (
@@ -584,10 +592,10 @@ export default function PaymentPage() {
                       size={18}
                       className="spin"
                     />
-                    Đang chuyển đến VNPay...
+                    Đang xác nhận thanh toán mô phỏng...
                   </>
                 ) : (
-                  `Thanh toán qua VNPay — ${formatPrice(booking.totalAmount)}`
+                  `Xác nhận thanh toán mô phỏng — ${formatPrice(booking.totalAmount)}`
                 )}
               </button>}
             </>
