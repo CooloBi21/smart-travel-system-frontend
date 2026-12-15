@@ -114,6 +114,7 @@ export default function PaymentPage() {
   const [selectedMethod, setSelectedMethod] = useState('SIMULATED');
   const autoReconciledPaymentRef = useRef(null);
   const success = payment?.status === 'SUCCESS' && booking?.status === 'CONFIRMED';
+  const ipnOnlyTestPayment = payment?.transactionReference?.startsWith('VNPT') === true;
 
   useEffect(() => {
     let cancelled = false;
@@ -164,6 +165,7 @@ export default function PaymentPage() {
     if (
       payment?.status !== 'PENDING' ||
       payment?.paymentMethod !== 'VNPAY' ||
+      ipnOnlyTestPayment ||
       autoReconciledPaymentRef.current === payment.id
     ) {
       return undefined;
@@ -198,7 +200,7 @@ export default function PaymentPage() {
     return () => {
       cancelled = true;
     };
-  }, [payment?.id, payment?.paymentMethod, payment?.status]);
+  }, [payment?.id, payment?.paymentMethod, payment?.status, ipnOnlyTestPayment]);
 
   const handlePayment = async () => {
     if (!booking || processing) {
@@ -619,15 +621,24 @@ export default function PaymentPage() {
                 <div className="payment-unverified" role="status">
                   <h2>Giao dịch đang đối soát</h2>
                   <p>STS đã ghi nhận Payment #{payment.id}. Không tạo thêm giao dịch trong khi VNPay đang được xác minh.</p>
+                  {ipnOnlyTestPayment && (
+                    <p>Merchant TEST này chờ IPN có chữ ký; QueryDR chưa được cấu hình. Có thể tải lại để cập nhật trạng thái.</p>
+                  )}
                   {error && <div className="form-error">{error}</div>}
-                  <button
-                    type="button"
-                    className="primary-button payment-button"
-                    onClick={handleReconcile}
-                    disabled={processing}
-                  >
-                    {processing ? <><LoaderCircle size={18} className="spin" /> Đang đối soát...</> : <><RefreshCw size={18} /> Đối soát lại với VNPay</>}
-                  </button>
+                  {ipnOnlyTestPayment ? (
+                    <button type="button" className="primary-button payment-button" onClick={() => setReloadKey((value) => value + 1)} disabled={processing}>
+                      <RefreshCw size={18} /> Tải lại trạng thái
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="primary-button payment-button"
+                      onClick={handleReconcile}
+                      disabled={processing}
+                    >
+                      {processing ? <><LoaderCircle size={18} className="spin" /> Đang đối soát...</> : <><RefreshCw size={18} /> Đối soát lại với VNPay</>}
+                    </button>
+                  )}
                 </div>
               ) : <button
                 type="button"
