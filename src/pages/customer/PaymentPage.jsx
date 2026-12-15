@@ -12,6 +12,7 @@ import {
 import { getBookingApi } from '../../api/bookings.api';
 import {
   createPaymentApi,
+  createVnpayPaymentApi,
   reconcileVnpayPaymentApi,
   simulatePaymentApi,
 } from '../../api/payments.api';
@@ -110,6 +111,7 @@ export default function PaymentPage() {
   const [error, setError] = useState('');
   const [verificationMessage, setVerificationMessage] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [selectedMethod, setSelectedMethod] = useState('SIMULATED');
   const autoReconciledPaymentRef = useRef(null);
   const success = payment?.status === 'SUCCESS' && booking?.status === 'CONFIRMED';
 
@@ -131,6 +133,9 @@ export default function PaymentPage() {
           response?.booking || response;
         setBooking(bookingData);
         setPayment(bookingData?.payment || null);
+        if (bookingData?.payment?.paymentMethod === 'VNPAY' && bookingData.payment.status === 'PENDING') {
+          setSelectedMethod('VNPAY');
+        }
 
       } catch (requestError) {
         if (cancelled) {
@@ -250,6 +255,42 @@ export default function PaymentPage() {
       );
       setReloadKey((value) => value + 1);
     } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleVnpayPayment = async () => {
+    if (!booking || processing) return;
+    if (booking.status !== 'PENDING') {
+      setError('Booking này không còn ở trạng thái chờ thanh toán.');
+      return;
+    }
+    const departureError = getDeparturePaymentError(getDeparturePaymentState(booking.departureDate));
+    if (departureError) {
+      setError(departureError);
+      return;
+    }
+
+    try {
+      setProcessing(true);
+      setError('');
+      const response = await createVnpayPaymentApi({ bookingId: Number(booking.id) });
+      const paymentData = response?.payment || response;
+      const paymentUrl = response?.paymentUrl;
+      if (!paymentData?.id || paymentData.paymentMethod !== 'VNPAY' || paymentData.status !== 'PENDING' || !paymentUrl) {
+        throw new Error('Backend chưa trả về giao dịch VNPay TEST đang chờ hợp lệ.');
+      }
+      const destination = new URL(paymentUrl);
+      if (destination.protocol !== 'https:') {
+        throw new Error('Địa chỉ cổng VNPay TEST không an toàn; không chuyển hướng.');
+      }
+      window.location.assign(destination.toString());
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message || requestError.message ||
+          'Không thể khởi tạo thanh toán VNPay TEST.',
+      );
+      setReloadKey((value) => value + 1);
       setProcessing(false);
     }
   };
@@ -553,15 +594,23 @@ export default function PaymentPage() {
               <div className="payment-method-section">
                 <h2>Phương thức thanh toán</h2>
                 <div className="payment-method-options">
-                  <div className="payment-method-option selected" role="status">
-                    <input type="radio" checked readOnly aria-label="Thanh toán mô phỏng" />
+                  <label className={`payment-method-option ${selectedMethod === 'VNPAY' ? 'selected' : ''}`}>
+                    <input type="radio" name="payment-method" value="VNPAY" checked={selectedMethod === 'VNPAY'} onChange={() => setSelectedMethod('VNPAY')} disabled={processing || payment?.status === 'PENDING'} />
+                    <span className="payment-method-icon"><Landmark size={22} /></span>
+                    <span className="payment-method-copy">
+                      <strong>VNPay TEST</strong>
+                      <span>Thanh toán thử nghiệm qua merchant TEST, không dùng tiền thật.</span>
+                    </span>
+                  </label>
+                  <label className={`payment-method-option ${selectedMethod === 'SIMULATED' ? 'selected' : ''}`}>
+                    <input type="radio" name="payment-method" value="SIMULATED" checked={selectedMethod === 'SIMULATED'} onChange={() => setSelectedMethod('SIMULATED')} disabled={processing || payment?.status === 'PENDING'} />
                     <span className="payment-method-icon"><Landmark size={22} /></span>
                     <span className="payment-method-copy">
                       <strong>Thanh toán mô phỏng (SIMULATED)</strong>
-                      <span>Thanh toán thử nghiệm phục vụ đồ án.</span>
+                      <span>Hoàn tất mô phỏng trong STS; không phát sinh giao dịch thật.</span>
                     </span>
-                  </div>
-                  <div className="payment-demo-note" role="note">Đây chỉ là thanh toán mô phỏng: không phát sinh giao dịch tiền thật hoặc cam kết cung cấp dịch vụ thật. VNPay không được sử dụng.</div>
+                  </label>
+                  <div className="payment-demo-note" role="note">Website phục vụ demo đồ án. Cả VNPay TEST và SIMULATED đều không phải thanh toán tiền thật.</div>
                 </div>
                 <p className="payment-demo-note payment-sandbox-note"><LockKeyhole size={15} /> Chỉ xác nhận thành công sau khi Backend ghi nhận payment và booking.</p>
               </div>
@@ -583,7 +632,7 @@ export default function PaymentPage() {
               ) : <button
                 type="button"
                 className="primary-button payment-button"
-                onClick={handlePayment}
+                onClick={selectedMethod === 'VNPAY' ? handleVnpayPayment : handlePayment}
                 disabled={processing}
               >
                 {processing ? (
@@ -592,10 +641,10 @@ export default function PaymentPage() {
                       size={18}
                       className="spin"
                     />
-                    Đang xác nhận thanh toán mô phỏng...
+                    {selectedMethod === 'VNPAY' ? 'Đang kết nối VNPay TEST...' : 'Đang xác nhận thanh toán mô phỏng...'}
                   </>
                 ) : (
-                  `Xác nhận thanh toán mô phỏng — ${formatPrice(booking.totalAmount)}`
+                  `${selectedMethod === 'VNPAY' ? 'Tiếp tục tới VNPay TEST' : 'Xác nhận thanh toán mô phỏng'} — ${formatPrice(booking.totalAmount)}`
                 )}
               </button>}
             </>
