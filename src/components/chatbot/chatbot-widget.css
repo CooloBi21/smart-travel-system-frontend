@@ -150,6 +150,20 @@
     color: #ffffff;
 }
 
+.chatbot-message__tour-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-top: 8px;
+}
+
+.chatbot-message__tour-links a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .chatbot-message--typing {
     display: inline-flex;
     align-items: center;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Bot,
   ChevronDown,
@@ -80,6 +81,7 @@ export default function ChatbotWidget() {
           id: `assistant-${Date.now()}`,
           sender: 'assistant',
           text: response.message,
+          recommendations: Array.isArray(response.recommendations) ? response.recommendations : [],
         },
       ]);
     } catch (requestError) {
@@ -158,6 +160,15 @@ export default function ChatbotWidget() {
                 className={`chatbot-message chatbot-message--${item.sender}`}
               >
                 {item.text}
+                {item.sender === 'assistant' && item.recommendations?.some(tour => tour.tourUrl) && (
+                  <nav className="chatbot-message__tour-links" aria-label="Chi tiết tour được gợi ý">
+                    {item.recommendations.filter(tour => tour.tourUrl).map(tour => (
+                      <Link key={tour.tourId} to={tour.tourUrl}>
+                        Xem {tour.title}
+                      </Link>
+                    ))}
+                  </nav>
+                )}
               </div>
             ))}
 
