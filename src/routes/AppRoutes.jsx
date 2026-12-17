@@ -33,6 +33,7 @@ import CompaniesPage from '../pages/platform/CompaniesPage';
 import CategoriesPage from '../pages/platform/CategoriesPage';
 import AnalyticsPage from '../pages/platform/AnalyticsPage';
 import SettingsPage from '../pages/platform/SettingsPage';
+import EmailManagementPage from '../pages/platform/EmailManagementPage';
 
 export default function AppRoutes() {
   return (
@@ -90,6 +91,7 @@ export default function AppRoutes() {
           <Route path="/platform/travel-styles" element={<TravelStylesPage />} />
           <Route path="/platform/analytics" element={<AnalyticsPage />} />
           <Route path="/platform/settings" element={<SettingsPage />} />
+          <Route path="/platform/email-notifications" element={<EmailManagementPage />} />
         </Route>
       </Route>
 

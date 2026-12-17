@@ -12,6 +12,7 @@ import {
   Tags,
   UserRound,
   X,
+  Mail,
 } from 'lucide-react';
 
 import { useAuth } from '../context/useAuth';
@@ -31,6 +32,7 @@ export default function PlatformLayout() {
     if (location.pathname.startsWith('/platform/travel-styles')) return 'Phong cách du lịch';
     if (location.pathname.startsWith('/platform/analytics')) return 'Phân tích nền tảng';
     if (location.pathname.startsWith('/platform/settings')) return 'Cài đặt hệ thống';
+    if (location.pathname.startsWith('/platform/email-notifications')) return 'Quản lý email';
     return 'Tổng quan nền tảng';
   }, [location.pathname]);
 
@@ -131,6 +133,15 @@ export default function PlatformLayout() {
             >
               <Settings size={18} />
               Cài đặt
+            </NavLink>
+
+            <NavLink
+              to="/platform/email-notifications"
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) => `platform-nav-link${isActive ? ' active' : ''}`}
+            >
+              <Mail size={18} />
+              Quản lý email
             </NavLink>
           </nav>
         </div>
