@@ -8,14 +8,10 @@ import {
   ArrowRight,
   Building2,
   CalendarCheck2,
-  CheckCircle2,
   Clock3,
-  CircleDollarSign,
   Compass,
-  FolderTree,
   RefreshCw,
   Users,
-  XCircle,
 } from 'lucide-react';
 
 
@@ -123,22 +119,17 @@ export default function DashboardPage() {
     (company) => company.status === 'ACTIVE',
   ).length;
 
-  const inactiveCompanies = companies.filter(
-    (company) =>
-      company.status === 'SUSPENDED' ||
-      company.status === 'ARCHIVED',
-  ).length;
-
   const totalCategories = categories.length;
 
   const activeCategories = categories.filter(
     (category) => category.isActive,
   ).length;
-
-  const inactiveCategories =
-    totalCategories - activeCategories;
+  const inactiveCategories = totalCategories - activeCategories;
 
   const overview = analytics?.overview;
+  const pendingBookings = analytics?.bookingStatuses?.find(
+    (item) => item.status === 'PENDING',
+  )?.count;
   const dashboardIsEmpty =
     !loading &&
     !error &&
@@ -153,102 +144,10 @@ export default function DashboardPage() {
     ].every((value) => value === 0);
 
   const metrics = [
-    {
-      label: 'Tổng công ty',
-      value: totalCompanies,
-      icon: Building2,
-      group: 'company',
-      primary: true,
-    },
-    {
-      label: 'Chờ duyệt',
-      value: pendingCompanies,
-      icon: Clock3,
-      group: 'company',
-    },
-    {
-      label: 'Đang hoạt động',
-      value: activeCompanies,
-      icon: CheckCircle2,
-      group: 'company',
-    },
-    {
-      label: 'Tạm ngưng / lưu trữ',
-      value: inactiveCompanies,
-      icon: XCircle,
-      group: 'company',
-    },
-    {
-      label: 'Tổng danh mục',
-      value: totalCategories,
-      icon: FolderTree,
-      group: 'category',
-    },
-    {
-      label: 'Danh mục đang dùng',
-      value: activeCategories,
-      icon: CheckCircle2,
-      group: 'category',
-    },
-    {
-      label: 'Tổng khách hàng',
-      value: overview?.totalCustomers,
-      icon: Users,
-      group: 'analytics',
-    },
-    {
-      label: 'Tổng tour',
-      value: overview?.totalTours,
-      icon: Compass,
-      group: 'analytics',
-      primary: true,
-    },
-    {
-      label: 'Tour đang xuất bản',
-      value: overview?.publishedTours,
-      icon: CheckCircle2,
-      group: 'analytics',
-    },
-    {
-      label: 'Tổng booking',
-      value: overview?.totalBookings,
-      icon: CalendarCheck2,
-      group: 'analytics',
-      primary: true,
-    },
-    {
-      label: 'Booking đã xác nhận',
-      value: overview?.confirmedBookings,
-      icon: CheckCircle2,
-      group: 'analytics',
-    },
-    {
-      label: 'Booking hoàn thành',
-      value: overview?.completedBookings,
-      icon: CheckCircle2,
-      group: 'analytics',
-    },
-    {
-      label: 'Booking đã hủy',
-      value: overview?.cancelledBookings,
-      icon: XCircle,
-      group: 'analytics',
-    },
-    {
-      label: 'Tổng thanh toán thành công',
-      value: overview?.totalSuccessfulPaymentValue,
-      icon: CircleDollarSign,
-      group: 'analytics',
-      currency: true,
-      primary: true,
-    },
-    {
-      label: 'Thanh toán mô phỏng thành công',
-      value: overview?.simulatedPaymentValue,
-      icon: CircleDollarSign,
-      group: 'analytics',
-      currency: true,
-    },
+    { label: 'Doanh nghiệp', value: totalCompanies, detailLabel: 'Đang hoạt động', detailValue: activeCompanies, icon: Building2, group: 'company' },
+    { label: 'Tour', value: overview?.totalTours, detailLabel: 'Đã xuất bản', detailValue: overview?.publishedTours, icon: Compass, group: 'analytics' },
+    { label: 'Booking', value: overview?.totalBookings, detailLabel: 'Chờ xử lý', detailValue: pendingBookings, icon: CalendarCheck2, group: 'analytics' },
+    { label: 'Khách hàng', value: overview?.totalCustomers, icon: Users, group: 'analytics' },
   ];
 
   return (
@@ -328,7 +227,7 @@ export default function DashboardPage() {
       )}
 
       <section className={`platform-dashboard-grid platform-dashboard-primary${loading ? ' is-loading' : ''}`}>
-        {metrics.filter((metric) => metric.primary).map(({ label, value, icon: Icon, group, currency }) => (
+        {metrics.map(({ label, value, detailLabel, detailValue, icon: Icon, group }) => (
           <article
             className={`platform-stat-card ${group ? `platform-stat-${group}` : ''}`}
             key={label}
@@ -339,39 +238,15 @@ export default function DashboardPage() {
             <div className="platform-stat-content">
               <span>{label}</span>
               <strong>
-                {loading || error
-                  ? '—'
-                  : currency
-                    ? formatCurrency(value)
-                    : formatCount(value)}
+                {loading || error ? '—' : formatCount(value)}
               </strong>
-            </div>
-          </article>
-        ))}
-      </section>
-
-      <section className={`platform-dashboard-grid platform-dashboard-secondary${loading ? ' is-loading' : ''}`}>
-        {metrics.filter((metric) => !metric.primary).map(({ label, value, icon: Icon, group, currency }) => (
-          <article className={`platform-stat-card ${group ? `platform-stat-${group}` : ''}`} key={label}>
-            <span className="platform-stat-icon"><Icon size={18} /></span>
-            <div className="platform-stat-content">
-              <span>{label}</span>
-              <strong>{loading || error ? '—' : currency ? formatCurrency(value) : formatCount(value)}</strong>
+              {detailLabel && <small>{detailLabel}: {loading || error ? '—' : formatCount(detailValue)}</small>}
             </div>
           </article>
         ))}
       </section>
 
       {!loading && !error && <section className="platform-dashboard-breakdown">
-        <article className="platform-section">
-          <div className="platform-section-header"><div><h2>Trạng thái doanh nghiệp</h2><p>Phân bố từ danh sách doanh nghiệp hiện tại.</p></div></div>
-          <div className="platform-dashboard-status-list">
-            <div><span>Đang hoạt động</span><strong>{formatCount(activeCompanies)}</strong></div>
-            <div><span>Chờ duyệt</span><strong>{formatCount(pendingCompanies)}</strong></div>
-            <div><span>Tạm ngưng / lưu trữ</span><strong>{formatCount(inactiveCompanies)}</strong></div>
-          </div>
-        </article>
-
         <article className="platform-section">
           <div className="platform-section-header"><div><h2>Trạng thái booking</h2><p>Số lượng booking toàn nền tảng theo trạng thái.</p></div></div>
           {analytics?.bookingStatuses?.length ? (
@@ -417,7 +292,7 @@ export default function DashboardPage() {
       </section>
 
       {!loading && !error && <section className="platform-section platform-dashboard-monthly">
-        <div className="platform-section-header"><div><h2>Booking theo tháng</h2><p>Giá trị booking CONFIRMED/COMPLETED theo tháng tạo booking, không phải tiền thanh toán theo paidAt.</p></div></div>
+        <div className="platform-section-header"><div><h2>Booking theo tháng</h2><p>Số lượng và giá trị booking xác nhận/hoàn thành theo tháng tạo booking.</p></div></div>
         {analytics?.monthlyBookings?.length ? (
           <div className="platform-dashboard-month-list">
             {analytics.monthlyBookings.map((item) => <div key={item.month}><span>{item.month}</span><strong>{formatCount(item.bookingCount)} booking</strong><b>{formatCurrency(item.revenue)}</b></div>)}
@@ -425,13 +300,6 @@ export default function DashboardPage() {
         ) : <div className="platform-empty-state">Chưa có dữ liệu booking theo tháng.</div>}
       </section>}
 
-      {!loading && !error && overview && (
-        <p className="platform-dashboard-note">
-          Tổng thanh toán thành công chỉ cộng payment SUCCESS. SIMULATED và VNPay Sandbox
-          là giao dịch thử nghiệm, không phải doanh thu ngân hàng thực nhận.
-          Doanh thu thực tế: Chưa xác minh.
-        </p>
-      )}
     </div>
   );
 }

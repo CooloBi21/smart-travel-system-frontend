@@ -6,6 +6,7 @@ import CompanyLayout from '../layouts/CompanyLayout';
 import PlatformLayout from '../layouts/PlatformLayout';
 
 import AuthPage from '../pages/auth/AuthPage';
+import NotFoundPage from '../pages/NotFoundPage';
 
 import HomePage from '../pages/customer/HomePage';
 import ExplorePage from '../pages/customer/ExplorePage';
@@ -96,7 +97,7 @@ export default function AppRoutes() {
       </Route>
 
       {/* FALLBACK */}
-      <Route path="*" element={<HomePage />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

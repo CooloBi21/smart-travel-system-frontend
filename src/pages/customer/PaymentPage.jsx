@@ -93,7 +93,7 @@ function formatPaymentStatus(status) {
 function formatPaymentMethod(method) {
   const methods = {
     VNPAY: 'VNPay Sandbox',
-    SIMULATED: 'Thanh toán mô phỏng (SIMULATED)',
+    SIMULATED: 'Mô phỏng',
   };
 
   return methods[method] || method;
@@ -601,15 +601,15 @@ export default function PaymentPage() {
                     <span className="payment-method-icon"><Landmark size={22} /></span>
                     <span className="payment-method-copy">
                       <strong>VNPay TEST</strong>
-                      <span>Thanh toán thử nghiệm qua merchant TEST, không dùng tiền thật.</span>
+                      <span>Cổng thanh toán thử nghiệm, không dùng tiền thật.</span>
                     </span>
                   </label>
                   <label className={`payment-method-option ${selectedMethod === 'SIMULATED' ? 'selected' : ''}`}>
                     <input type="radio" name="payment-method" value="SIMULATED" checked={selectedMethod === 'SIMULATED'} onChange={() => setSelectedMethod('SIMULATED')} disabled={processing || payment?.status === 'PENDING'} />
                     <span className="payment-method-icon"><Landmark size={22} /></span>
                     <span className="payment-method-copy">
-                      <strong>Thanh toán mô phỏng (SIMULATED)</strong>
-                      <span>Hoàn tất mô phỏng trong STS; không phát sinh giao dịch thật.</span>
+                      <strong>Thanh toán mô phỏng</strong>
+                      <span>Xác nhận trong STS; không phát sinh giao dịch thật.</span>
                     </span>
                   </label>
                   <div className="payment-demo-note" role="note">Website phục vụ demo đồ án. Cả VNPay TEST và SIMULATED đều không phải thanh toán tiền thật.</div>

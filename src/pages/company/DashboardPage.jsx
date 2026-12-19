@@ -4,17 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  CalendarCheck,
+  BarChart3,
   CheckCircle2,
   Clock3,
-  FileText,
   LoaderCircle,
   Map,
-  MessageSquareText,
-  PauseCircle,
   Plus,
   RotateCw,
-  Star,
 } from 'lucide-react';
 
 
@@ -242,6 +238,11 @@ export default function DashboardPage() {
     };
   }, [analytics, tours, bookings]);
 
+  const monthlyBookingPeak = Math.max(
+    1,
+    ...analytics.monthlyBookings.map((item) => Number(item.bookingCount) || 0),
+  );
+
   if (loading) {
     return (
       <PageContainer>
@@ -286,7 +287,7 @@ export default function DashboardPage() {
         <div className="company-page-header">
           <div>
             <p className="company-dashboard-eyebrow">
-              COMPANY OVERVIEW
+              TỔNG QUAN DOANH NGHIỆP
             </p>
 
             <h1>
@@ -337,195 +338,47 @@ export default function DashboardPage() {
         )}
 
         <section className="company-stats-grid">
-          <div className="company-stat-card">
-            <div className="company-stat-icon">
-              <Map size={20} />
-            </div>
-
-            <div>
+          <article className="company-stat-card company-stat-card--primary">
+            <span className="company-stat-icon"><Map size={20} /></span>
+            <div className="company-stat-content">
               <span>Tổng số tour</span>
               <strong>{statistics.totalTours}</strong>
+              <small>{statistics.publishedTours} xuất bản · {statistics.draftTours} nháp · {statistics.pausedTours} tạm dừng</small>
             </div>
-          </div>
+          </article>
 
-          <div className="company-stat-card">
-            <div className="company-stat-icon success">
-              <CheckCircle2 size={20} />
-            </div>
-
-            <div>
-              <span>Tour đã xuất bản</span>
-              <strong>
-                {statistics.publishedTours}
-              </strong>
-            </div>
-          </div>
-
-          <div className="company-stat-card">
-            <div className="company-stat-icon warning">
-              <FileText size={20} />
-            </div>
-
-            <div>
-              <span>Tour nháp</span>
-              <strong>{statistics.draftTours}</strong>
-            </div>
-          </div>
-
-          <div className="company-stat-card">
-            <div className="company-stat-icon muted">
-              <PauseCircle size={20} />
-            </div>
-
-            <div>
-              <span>Tour tạm dừng</span>
-              <strong>{statistics.pausedTours}</strong>
-            </div>
-          </div>
-
-          <div className="company-stat-card">
-            <div className="company-stat-icon">
-              <CalendarCheck size={20} />
-            </div>
-
-            <div>
-              <span>Tổng booking</span>
+          <article className="company-stat-card company-stat-card--primary">
+            <span className="company-stat-icon success"><CheckCircle2 size={20} /></span>
+            <div className="company-stat-content">
+              <span>Tổng đơn đặt tour</span>
               <strong>{statistics.totalBookings}</strong>
+              <small>{statistics.pendingBookings} chờ · {statistics.confirmedBookings} xác nhận · {statistics.completedBookings} hoàn tất · {statistics.cancelledBookings} đã hủy</small>
             </div>
-          </div>
+          </article>
 
-          <div className="company-stat-card">
-            <div className="company-stat-icon warning">
-              <Clock3 size={20} />
+          <article className="company-stat-card company-stat-card--primary">
+            <span className="company-stat-icon success"><CheckCircle2 size={20} /></span>
+            <div className="company-stat-content">
+              <span>Giá trị thanh toán thành công</span>
+              <strong>{statistics.totalRevenue === null ? 'Chưa có dữ liệu' : formatCurrency(statistics.totalRevenue)}</strong>
+              <small><span className="company-dashboard-test-label">Thanh toán thử nghiệm</span> · {statistics.successfulPaymentCount ?? '—'} giao dịch</small>
             </div>
+          </article>
 
-            <div>
-              <span>Booking chờ xử lý</span>
-              <strong>
-                {statistics.pendingBookings}
-              </strong>
-            </div>
-          </div>
-
-          <div className="company-stat-card">
-            <div className="company-stat-icon success">
-              <CheckCircle2 size={20} />
-            </div>
-
-            <div>
-              <span>Booking đã xác nhận</span>
-              <strong>
-                {statistics.confirmedBookings}
-              </strong>
-            </div>
-          </div>
-
-          <div className="company-stat-card">
-            <div className="company-stat-icon">
-              <CheckCircle2 size={20} />
-            </div>
-
-            <div>
-              <span>Booking hoàn tất</span>
-              <strong>{statistics.completedBookings}</strong>
-            </div>
-          </div>
-
-          <div className="company-stat-card">
-            <div className="company-stat-icon">
-              <MessageSquareText size={20} />
-            </div>
-
-            <div>
-              <span>Tổng lượt đánh giá</span>
-              <strong>{reviewSummary.totalReviews}</strong>
-            </div>
-          </div>
-
-          <div className="company-stat-card">
-            <div className="company-stat-icon warning">
-              <Star size={20} />
-            </div>
-
-            <div>
-              <span>Điểm đánh giá trung bình</span>
-              <strong>
-                {reviewSummary.totalReviews > 0
-                  ? `${Number(reviewSummary.averageRating).toFixed(1)} / 5`
-                  : 'Chưa có đánh giá'}
-              </strong>
-            </div>
-          </div>
-
-          <div className="company-stat-card">
-            <div className="company-stat-icon success">
-              <CheckCircle2 size={20} />
-            </div>
-
-            <div>
-              <span>Tổng thanh toán thành công</span>
-              <strong>
-                {statistics.totalRevenue === null
-                  ? 'Chưa có dữ liệu'
-                  : formatCurrency(statistics.totalRevenue)}
-              </strong>
-              <small>Bao gồm thanh toán mô phỏng và VNPay Sandbox; không phải doanh thu ngân hàng thực nhận.</small>
-              <small>Doanh thu thực tế: Chưa xác minh.</small>
-              {statistics.simulatedPaymentValue !== null && <small>Mô phỏng: {formatCurrency(statistics.simulatedPaymentValue)}</small>}
-              {analyticsError && (
-                <small className="company-dashboard-empty" role="status">
-                  {analyticsError}
-                </small>
-              )}
-            </div>
-          </div>
-
-          <div className="company-stat-card">
-            <div className="company-stat-icon">
-              <FileText size={20} />
-            </div>
-
-            <div>
+          <article className="company-stat-card company-stat-card--primary">
+            <span className="company-stat-icon"><CheckCircle2 size={20} /></span>
+            <div className="company-stat-content">
               <span>Tổng giá trị booking</span>
-              <strong>
-                {statistics.totalBookingValue === null
-                  ? 'Chưa có dữ liệu'
-                  : formatCurrency(statistics.totalBookingValue)}
-              </strong>
-              <small>Không đồng nghĩa với tiền đã thanh toán</small>
+              <strong>{statistics.totalBookingValue === null ? 'Chưa có dữ liệu' : formatCurrency(statistics.totalBookingValue)}</strong>
+              <small>Giá trị booking không đồng nghĩa tiền đã thanh toán</small>
             </div>
-          </div>
-
-          <div className="company-stat-card">
-            <div className="company-stat-icon success">
-              <CheckCircle2 size={20} />
-            </div>
-
-            <div>
-              <span>Payment SUCCESS</span>
-              <strong>
-                {statistics.successfulPaymentCount === null
-                  ? 'Chưa có dữ liệu'
-                  : statistics.successfulPaymentCount}
-              </strong>
-            </div>
-          </div>
-
-          <div className="company-stat-card">
-            <div className="company-stat-icon warning">
-              <Clock3 size={20} />
-            </div>
-
-            <div>
-              <span>PENDING chưa thanh toán</span>
-              <strong>
-                {statistics.pendingUnpaidBookings === null
-                  ? 'Chưa có dữ liệu'
-                  : statistics.pendingUnpaidBookings}
-              </strong>
-            </div>
-          </div>
+          </article>
         </section>
+
+        {reviewSummary.totalReviews > 0 && <p className="company-dashboard-review-summary">
+          {reviewSummary.totalReviews} đánh giá <span aria-hidden="true">·</span> Trung bình {Number(reviewSummary.averageRating).toFixed(1)}/5 sao
+        </p>}
+        {analyticsError && <p className="company-dashboard-empty" role="status">{analyticsError}</p>}
 
         <section className="company-dashboard-grid">
           <div className="company-dashboard-card">
@@ -651,15 +504,33 @@ export default function DashboardPage() {
 
         <DemandForecastPanel scope="COMPANY" className="company-dashboard-card" />
 
-        {!analyticsError && <AnalyticsInsights insights={analytics.insights} className="company-dashboard-card" />}
+        {!analyticsError && (
+          <section className="company-dashboard-analytics" aria-labelledby="company-analytics-title">
+            <div className="company-dashboard-analytics-heading">
+              <span className="company-dashboard-analytics-icon" aria-hidden="true"><BarChart3 size={22} /></span>
+              <div>
+                <h2 id="company-analytics-title">Phân tích hoạt động</h2>
+                <p>Thống kê tương tác và phản hồi khách hàng.</p>
+              </div>
+            </div>
+            <div className="company-dashboard-insights">
+              <AnalyticsInsights
+                insights={analytics.insights}
+                className="company-dashboard-card"
+                includeTrend={false}
+                behaviorTitle="Hành vi khách hàng"
+              />
+            </div>
+          </section>
+        )}
 
         <section className="company-dashboard-card">
           <div className="company-dashboard-card-header">
             <div>
-              <h2>Thống kê booking theo tháng</h2>
+              <h2>Xu hướng booking theo tháng</h2>
               <p>
-                Booking theo tháng tạo; thanh toán SUCCESS theo tháng paid_at, bao gồm giao dịch thử nghiệm,
-                múi giờ Việt Nam.
+                Thanh biểu thị số đơn đặt tour được tạo; giá trị thanh toán theo tháng ghi nhận, gồm cả giao dịch thử nghiệm.
+                Múi giờ Việt Nam.
               </p>
             </div>
           </div>
@@ -669,16 +540,20 @@ export default function DashboardPage() {
               {analyticsError}
             </p>
           ) : analytics.monthlyBookings.length > 0 ? (
-            <div className="company-dashboard-list">
-              {analytics.monthlyBookings.map((item) => (
-                <div key={item.month}>
-                  <span>{item.month}</span>
-                  <strong>
-                    {Number(item.bookingCount ?? 0)} booking ·{' '}
-                    {formatCurrency(item.revenue)}
-                  </strong>
-                </div>
-              ))}
+            <div className="company-monthly-chart" role="list" aria-label="Booking và giá trị thanh toán theo tháng">
+              {analytics.monthlyBookings.map((item) => {
+                const bookingCount = Number(item.bookingCount) || 0;
+                return (
+                  <div className="company-monthly-chart-row" role="listitem" key={item.month}>
+                    <span className="company-monthly-chart-month">{item.month}</span>
+                    <div className="company-monthly-chart-track" aria-hidden="true">
+                      <span style={{ width: `${(bookingCount / monthlyBookingPeak) * 100}%` }} />
+                    </div>
+                    <strong>{bookingCount} booking</strong>
+                    <span className="company-monthly-chart-value">{formatCurrency(item.revenue)}</span>
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <p className="company-dashboard-empty">

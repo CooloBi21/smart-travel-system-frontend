@@ -112,7 +112,7 @@ export default function RecommendationPage() {
       <section className="recommendation-hero">
         <div className="recommendation-title">
           <Sparkles size={22} />
-          <span>SMART RECOMMENDATION</span>
+          <span>GỢI Ý CÁ NHÂN HÓA</span>
         </div>
         <h1>Tour được gợi ý dành cho bạn</h1>
         <p>
@@ -121,11 +121,9 @@ export default function RecommendationPage() {
         </p>
         {meta && (
           <p className="recommendation-method">
-            {meta.algorithm === 'AI_EMBEDDING_HYBRID'
-              ? 'Gợi ý cá nhân hóa bằng AI Hybrid. Điểm tương thích phản ánh mức độ phù hợp với sở thích và dữ liệu tour, không phải xác suất dự đoán.'
-              : meta.personalized
-                ? 'Rule-Based Fallback: điểm tương thích được tính từ dữ liệu tài khoản; đây không phải xác suất dự đoán của mô hình AI.'
-                : 'Đề xuất phổ biến do tài khoản chưa có đủ tín hiệu cá nhân hóa.'}
+            {meta.personalized
+              ? 'Các tour được xếp hạng dựa trên những tín hiệu sở thích hiện có. Điểm tương thích là điểm xếp hạng, không phải xác suất hài lòng.'
+              : 'Các tour phổ biến được ưu tiên vì tài khoản chưa có đủ thông tin để cá nhân hóa.'}
           </p>
         )}
       </section>

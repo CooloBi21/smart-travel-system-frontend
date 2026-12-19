@@ -1,6 +1,7 @@
 .sts-demand-forecast { min-width: 0; overflow-wrap: anywhere; }
 .sts-demand-forecast .sts-forecast-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .sts-demand-forecast h2 { margin: 0 0 6px; }
+.sts-demand-forecast .sts-forecast-status-badge { padding: 4px 9px; border-radius: 999px; color: #526d70; background: #edf3f2; font-size: 12px; font-weight: 600; }
 .sts-demand-forecast p { margin: 8px 0; font-size: .9rem; line-height: 1.55; }
 .sts-demand-forecast button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
 .sts-demand-forecast button:disabled { opacity: .55; cursor: default; }
@@ -12,3 +13,9 @@
 .sts-demand-forecast .sts-forecast-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .9rem; }
 .sts-demand-forecast .sts-forecast-table th, .sts-demand-forecast .sts-forecast-table td { padding: 9px 6px; text-align: left; border-bottom: 1px solid rgba(127,127,127,.25); }
 .sts-demand-forecast .sts-forecast-table th:last-child, .sts-demand-forecast .sts-forecast-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.sts-demand-forecast.is-compact { padding: 14px 16px; }
+.sts-demand-forecast.is-compact .sts-forecast-heading { align-items: center; }
+.sts-demand-forecast.is-compact .sts-forecast-heading h2 { margin: 0; font-size: 16px; }
+.sts-demand-forecast.is-compact .sts-forecast-heading p { margin: 2px 0 0; font-size: 12px; }
+.sts-demand-forecast.is-compact > p[role="status"],
+.sts-demand-forecast.is-compact > p[role="alert"] { margin: 8px 0 0; font-size: 13px; }

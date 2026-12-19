@@ -26,16 +26,20 @@ export default function DemandForecastPanel({ scope, className = '' }) {
     setReload(value => value + 1);
   };
 
+  const compactState = ['DISABLED', 'INSUFFICIENT_DATA', 'UNAVAILABLE'].includes(result.status);
+  const canRefresh = ['READY', 'ERROR'].includes(result.status);
+
   return (
-    <section className={`${className} sts-demand-forecast`} aria-label="Dự báo nhu cầu đặt tour">
+    <section className={`${className} sts-demand-forecast${compactState ? ' is-compact' : ''}`} aria-label="Dự báo nhu cầu đặt tour">
       <div className="sts-forecast-heading">
         <div>
           <h2>Dự báo nhu cầu đặt tour</h2>
-          <p>Prototype thống kê · dữ liệu mô phỏng DATA-04</p>
         </div>
-        <button type="button" onClick={refresh} disabled={result.status === 'LOADING'}>Làm mới dự báo</button>
+        {result.status === 'DISABLED' && <span className="sts-forecast-status-badge">Tạm tắt</span>}
+        {canRefresh && <button type="button" onClick={refresh} disabled={result.status === 'LOADING'}>Làm mới dự báo</button>}
       </div>
       {result.status === 'LOADING' ? <p role="status">Đang tải dự báo...</p> :
+        result.status === 'DISABLED' ? null :
         result.status !== 'READY' ? <p role={result.status === 'ERROR' ? 'alert' : 'status'}>{result.message}</p> : (
           <>
             <p className="sts-forecast-warning">Dự báo thử nghiệm từ dữ liệu mô phỏng; độ tin cậy hạn chế. Không phải dự báo thị trường theo thời gian thực.</p>

@@ -276,61 +276,6 @@ export default function SettingsPage() {
           onSubmit={handleSubmit}
           aria-busy={saving}
         >
-          <section className="platform-settings-grid">
-            <article className="platform-setting-card">
-              <div className="platform-setting-icon">
-                <Settings size={21} />
-              </div>
-
-              <div>
-                <h2>Thông tin nền tảng</h2>
-
-                <p>
-                  Thông tin nhận diện và liên hệ của
-                  nền tảng.
-                </p>
-              </div>
-
-              <span className="platform-status-badge">API hỗ trợ cập nhật</span>
-            </article>
-
-            <article className="platform-setting-card">
-              <div className="platform-setting-icon">
-                <ShieldCheck size={21} />
-              </div>
-
-              <div>
-                <h2>Bảo mật & quyền</h2>
-
-                <p>
-                  Platform Settings chỉ dành cho
-                  PLATFORM_ADMIN.
-                </p>
-              </div>
-
-              <span className="platform-status-badge">
-                Đang áp dụng
-              </span>
-            </article>
-
-            <article className="platform-setting-card">
-              <div className="platform-setting-icon">
-                <SlidersHorizontal size={21} />
-              </div>
-
-              <div>
-                <h2>Tùy chọn vận hành</h2>
-
-                <p>
-                  Ngôn ngữ, tiền tệ và các tùy chọn vận
-                  hành.
-                </p>
-              </div>
-
-              <span className="platform-status-badge">API hỗ trợ cập nhật</span>
-            </article>
-          </section>
-
           <section className="platform-placeholder-card platform-settings-card">
             <div className="platform-placeholder-icon">
               <Settings size={24} />
@@ -466,18 +411,6 @@ export default function SettingsPage() {
                 </span>
               </label>
 
-              <label className="platform-checkbox-row">
-                <input
-                  type="checkbox"
-                  name="maintenanceMode"
-                  checked={false}
-                  disabled
-                />
-
-                <span>
-                  Chưa hỗ trợ chế độ bảo trì trong phiên bản hiện tại.
-                </span>
-              </label>
             </div>
           </section>
 
@@ -488,14 +421,7 @@ export default function SettingsPage() {
 
             <h2>Bảo mật & quyền quản trị</h2>
 
-            <p>
-              Các endpoint Settings được bảo vệ bởi
-              JWT authentication và role
-              PLATFORM_ADMIN. Thông tin bí mật như JWT
-              secret, database password và credentials
-              vẫn được quản lý bằng environment variables,
-              không lưu trong Platform Settings.
-            </p>
+            <p>Chỉ quản trị viên nền tảng được phép thay đổi các thiết lập này.</p>
 
             <div className="platform-capability">
               <ShieldCheck size={18} />

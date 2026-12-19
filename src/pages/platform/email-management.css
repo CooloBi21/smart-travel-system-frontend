@@ -2,7 +2,7 @@
 .email-management-page .platform-page-header { margin-bottom: 0; }
 .email-management-page .platform-page-header h1 { font-size: 24px; }
 .email-management-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.email-management-stats .platform-stat-card { min-height: 84px; padding: 14px 16px; gap: 8px; border-radius: 8px; box-shadow: none; }
+.email-management-stats .platform-stat-card { min-height: 76px; padding: 12px 14px; gap: 7px; border-radius: 6px; box-shadow: none; }
 .email-management-stats .platform-stat-card strong { font-size: 22px; }
 .email-management-section { min-width: 0; padding: 16px; }
 .email-management-toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(160px, 220px) minmax(180px, 240px); gap: 10px; margin-bottom: 14px; }
@@ -30,5 +30,5 @@
 .email-detail-panel dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px 14px; margin: 0 0 22px; font-size: 13px; }
 .email-detail-panel dt { color: #6d8082; }
 .email-detail-panel dd { margin: 0; overflow-wrap: anywhere; color: #203a3d; font-weight: 600; }
-@media (max-width: 900px) { .email-management-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .email-management-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .email-management-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .email-management-toolbar { grid-template-columns: 1fr; } .email-management-section { padding: 12px; } .email-detail-panel { padding: 18px; } .email-detail-panel dl { grid-template-columns: 115px minmax(0, 1fr); } }

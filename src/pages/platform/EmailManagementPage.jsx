@@ -17,6 +17,10 @@ const STATUS_LABELS = {
 const TYPE_LABELS = { WELCOME: 'Chào mừng', BOOKING_CONFIRMATION: 'Xác nhận booking' };
 const STATUS_ORDER = ['PENDING', 'PROCESSING', 'ACCEPTED', 'RETRY_WAIT', 'FAILED', 'BLOCKED', 'UNKNOWN'];
 
+function countStatuses(counts, statuses) {
+  return statuses.reduce((total, status) => total + (Number(counts?.[status]) || 0), 0);
+}
+
 function formatDate(value) {
   if (!value) return '—';
   const date = new Date(value);
@@ -92,7 +96,9 @@ export default function EmailManagementPage() {
       {notice && <div className="email-management-notice" role="status">{notice}</div>}
       <section className="email-management-stats" aria-label="Thống kê email">
         <div className="platform-stat-card"><span>Tổng email</span><strong>{summary?.total ?? '—'}</strong></div>
-        {STATUS_ORDER.map((key) => <div className="platform-stat-card" key={key}><span>{STATUS_LABELS[key]}</span><strong>{summary?.counts?.[key] ?? '—'}</strong></div>)}
+        <div className="platform-stat-card"><span>Đang xử lý</span><strong>{summary?.counts ? countStatuses(summary.counts, ['PENDING', 'PROCESSING', 'RETRY_WAIT']) : '—'}</strong></div>
+        <div className="platform-stat-card"><span>API đã tiếp nhận</span><strong>{summary?.counts?.ACCEPTED ?? '—'}</strong></div>
+        <div className="platform-stat-card"><span>Lỗi / bị chặn</span><strong>{summary?.counts ? countStatuses(summary.counts, ['FAILED', 'BLOCKED']) : '—'}</strong></div>
       </section>
       <section className="platform-section email-management-section">
         <div className="email-management-toolbar">

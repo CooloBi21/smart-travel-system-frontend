@@ -215,7 +215,7 @@ export default function ToursPage() {
             <h1>Quản lý tour</h1>
 
             <p>
-              Quản lý các tour thuộc company hiện tại.
+              Quản lý các tour của doanh nghiệp hiện tại.
             </p>
           </div>
 

@@ -115,7 +115,22 @@ function getStatusConfig(status) {
 }
 
 function getPaymentStatusLabel(status) {
-  return status || 'Chưa có thanh toán';
+  const labels = {
+    SUCCESS: 'Thành công',
+    PENDING: 'Đang chờ',
+    FAILED: 'Thất bại',
+    CANCELLED: 'Đã hủy',
+    REFUNDED: 'Đã hoàn tiền',
+  };
+  return labels[status] || status || 'Chưa có thanh toán';
+}
+
+function getPaymentMethodLabel(method) {
+  const labels = {
+    SIMULATED: 'Thanh toán thử nghiệm',
+    VNPAY: 'VNPay',
+  };
+  return labels[method] || method || '—';
 }
 
 function normalizeBookings(response) {
@@ -363,7 +378,7 @@ export default function BookingsPage() {
               BOOKING MANAGEMENT
             </span>
 
-            <h1>Quản lý booking</h1>
+            <h1>Quản lý đơn đặt tour</h1>
 
             <p>
               Theo dõi các đơn đặt tour được hệ thống
@@ -570,7 +585,7 @@ export default function BookingsPage() {
                             <strong>{booking.tourTitle || '—'}</strong>
 
                             <div className="company-booking-secondary-text">
-                              Departure #{booking.tourDepartureId ?? '—'}
+                              Lịch khởi hành #{booking.tourDepartureId ?? '—'}
                             </div>
 
                             {booking.departureDate && (
@@ -610,7 +625,8 @@ export default function BookingsPage() {
 
                           {booking.payment && (
                             <div className="company-booking-secondary-text">
-                              Payment #{booking.payment.id} ·{' '}
+                              {booking.payment.paymentMethod === 'SIMULATED' ? 'Thử nghiệm · ' : ''}
+                              Thanh toán #{booking.payment.id} ·{' '}
                               {formatCurrency(booking.payment.amount)}
                             </div>
                           )}
@@ -764,14 +780,14 @@ export default function BookingsPage() {
                   </div>
 
                   <div>
-                    <span>Tour ID</span>
+                    <span>Mã tour</span>
                     <strong>
                       #{selectedBooking?.tourId ?? '—'}
                     </strong>
                   </div>
 
                   <div>
-                    <span>Departure ID</span>
+                    <span>Mã lịch khởi hành</span>
                     <strong>
                       #{selectedBooking?.tourDepartureId ?? '—'}
                     </strong>
@@ -837,7 +853,7 @@ export default function BookingsPage() {
                   {selectedBooking?.payment && (
                     <>
                       <div>
-                        <span>Payment ID</span>
+                        <span>Mã thanh toán</span>
                         <strong>
                           #{selectedBooking.payment.id}
                         </strong>
@@ -855,7 +871,7 @@ export default function BookingsPage() {
                       <div>
                         <span>Phương thức thanh toán</span>
                         <strong>
-                          {selectedBooking.payment.paymentMethod || '—'}
+                          {getPaymentMethodLabel(selectedBooking.payment.paymentMethod)}
                         </strong>
                       </div>
 

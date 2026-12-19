@@ -266,6 +266,22 @@ export default function TourFormPage() {
     }));
   };
 
+  const handleSectionNavigation = (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    const target = link ? document.getElementById(link.hash.slice(1)) : null;
+    if (!link || !target) return;
+
+    event.preventDefault();
+    const nav = link.closest('.company-tour-form-nav');
+    const stickyTop = Number.parseFloat(window.getComputedStyle(nav).top) || 0;
+    const offset = stickyTop + nav.getBoundingClientRect().height + 12;
+    const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - offset);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    window.history.replaceState(null, '', link.hash);
+    target.focus({ preventScroll: true });
+  };
+
   const handleTitleChange = (event) => {
     const title = event.target.value;
 
@@ -666,14 +682,14 @@ export default function TourFormPage() {
           className="company-tour-form"
           onSubmit={handleSubmit}
         >
-          <nav className="company-tour-form-nav" aria-label="Các phần của biểu mẫu tour">
+          <nav className="company-tour-form-nav" aria-label="Các phần của biểu mẫu tour" onClick={handleSectionNavigation}>
             <a href="#tour-basic-information">Thông tin chung</a>
             <a href="#tour-images">Hình ảnh</a>
             <a href="#tour-itinerary">Lịch trình</a>
             <a href="#tour-services">Dịch vụ</a>
           </nav>
 
-          <div id="tour-basic-information" className="company-tour-form-card">
+          <div id="tour-basic-information" className="company-tour-form-card" tabIndex="-1">
             <div className="company-tour-form-card-header">
               <div className="company-tour-form-card-icon">
                 <Map size={20} />
@@ -867,7 +883,7 @@ export default function TourFormPage() {
             </div>
           </div>
 
-          <div id="tour-images" className="company-tour-form-card company-images-editor">
+          <div id="tour-images" className="company-tour-form-card company-images-editor" tabIndex="-1">
             <div className="company-tour-form-card-header">
               <div className="company-tour-form-card-icon"><ImageIcon size={20} /></div>
               <div>
@@ -957,7 +973,7 @@ export default function TourFormPage() {
             )}
           </div>
 
-          <div id="tour-itinerary" className="company-tour-form-card company-itinerary-editor">
+          <div id="tour-itinerary" className="company-tour-form-card company-itinerary-editor" tabIndex="-1">
             <div className="company-tour-form-card-header">
               <div className="company-tour-form-card-icon"><Route size={20} /></div>
               <div>
@@ -1039,7 +1055,7 @@ export default function TourFormPage() {
             )}
           </div>
 
-          <div id="tour-services" className="company-tour-form-card company-services-editor">
+          <div id="tour-services" className="company-tour-form-card company-services-editor" tabIndex="-1">
             <div className="company-tour-form-card-header">
               <div className="company-tour-form-card-icon"><PackageCheck size={20} /></div>
               <div>

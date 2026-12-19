@@ -757,14 +757,14 @@
 }
 
 .company-primary-button {
-    border: 1px solid #0f766e;
-    background: #0f766e;
+    border: 1px solid var(--primary);
+    background: var(--primary);
     color: #ffffff;
 }
 
 .company-primary-button:hover {
-    background: #0d665f;
-    border-color: #0d665f;
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
     box-shadow: 0 5px 14px rgba(15, 118, 110, 0.18);
 }
 
@@ -779,14 +779,14 @@
 }
 
 .company-secondary-button {
-    border: 1px solid #d7dde5;
-    background: #ffffff;
-    color: #374151;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted-strong);
 }
 
 .company-secondary-button:hover {
-    background: #f8fafc;
-    border-color: #c6ced8;
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
 }
 
 /* ---------------------------------------------------------
@@ -2437,7 +2437,7 @@
 
 .company-tour-form-nav {
     position: sticky;
-    top: 86px;
+    top: 72px;
     z-index: 5;
     display: flex;
     gap: 6px;
@@ -2468,8 +2468,9 @@
     color: #17675d;
 }
 
-.company-tour-form-card[id] {
-    scroll-margin-top: 146px;
+.company-tour-form-card[id]:focus-visible {
+    outline: 2px solid #17766b;
+    outline-offset: 3px;
 }
 
 @media (max-width: 1050px) {
@@ -2562,9 +2563,6 @@
         flex-wrap: wrap;
     }
 
-    .company-tour-form-nav {
-        top: 76px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2767,6 +2765,35 @@
     border-left: 3px solid #e6a23c;
 }
 
+.company-review-summary {
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.company-review-stat-card {
+    min-height: 76px;
+    gap: 12px;
+    padding: 13px 15px;
+}
+
+.company-review-stat-card strong {
+    font-size: 20px;
+}
+
+.company-review-empty-summary {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 14px;
+    padding: 10px 13px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+}
+
 .company-review-sentiment.sentiment-unknown {
     background: #f1f5f9;
     color: #64748b;
@@ -2958,5 +2985,345 @@
     .company-page-alert.error:has(.company-secondary-button) {
         align-items: flex-start;
         flex-direction: column;
+    }
+}
+
+/* 02B.3: compact company workspace and readable analytics */
+.company-dashboard-page .company-stat-card {
+    min-height: 106px;
+    gap: 11px;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.company-dashboard-page .company-stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 14px;
+}
+
+.company-dashboard-page .company-stat-card--primary {
+    min-width: 0;
+    min-height: 118px;
+    align-items: center;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid #17766b;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(15 23 42 / 4%);
+}
+
+.company-dashboard-page .company-stat-content {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.company-dashboard-page .company-stat-content > strong {
+    white-space: nowrap;
+    font-size: 24px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.company-dashboard-page .company-stat-content > small {
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.company-dashboard-test-label {
+    color: #8a4b00;
+    font-weight: 700;
+}
+
+.company-dashboard-review-summary {
+    margin: 12px 0 20px;
+    color: #526d70;
+    font-size: 13px;
+}
+
+.company-dashboard-review-summary span {
+    padding-inline: 5px;
+    color: #94a3b8;
+}
+
+@media (max-width: 1050px) {
+    .company-dashboard-page .company-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .company-dashboard-page .company-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.company-dashboard-page .company-stat-card:nth-child(1),
+.company-dashboard-page .company-stat-card:nth-child(5),
+.company-dashboard-page .company-stat-card:nth-child(11),
+.company-dashboard-page .company-stat-card:nth-child(12) {
+    min-height: 118px;
+}
+
+.company-dashboard-page .company-stat-card small {
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.company-dashboard-insights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+}
+
+.company-dashboard-analytics-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #dce5e3;
+}
+
+.company-dashboard-analytics-heading h2 {
+    margin: 0;
+    color: #17202a;
+    font-size: 22px;
+}
+
+.company-dashboard-analytics-heading p {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.company-dashboard-analytics {
+    margin-top: 22px;
+    padding: 22px;
+    border: 1px solid #dfe7e4;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.company-dashboard-analytics-icon {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #e5f4f1;
+    color: #11796f;
+}
+
+.company-dashboard-insights .sts-insight-section {
+    margin: 0;
+    padding: 18px;
+}
+
+.company-dashboard-insights .sts-insight-section h2 {
+    font-size: 15px;
+}
+
+.company-dashboard-insights .sts-insight-note {
+    margin-bottom: 12px;
+    font-size: 12px;
+}
+
+.company-dashboard-insights .sts-insight-line {
+    font-size: 13px;
+}
+
+.company-monthly-chart {
+    display: grid;
+    gap: 2px;
+    padding: 8px 20px 16px;
+}
+
+.company-monthly-chart-row {
+    display: grid;
+    grid-template-columns: 62px minmax(48px, 1fr) 96px minmax(120px, auto);
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    border-bottom: 1px solid #edf2f0;
+    font-size: 12px;
+}
+
+.company-monthly-chart-row:last-child {
+    border-bottom: 0;
+}
+
+.company-monthly-chart-month,
+.company-monthly-chart-value {
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+}
+
+.company-monthly-chart-row strong {
+    color: #334155;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.company-monthly-chart-track {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e8efed;
+}
+
+.company-monthly-chart-track > span {
+    display: block;
+    height: 100%;
+    min-width: 0;
+    border-radius: inherit;
+    background: #168477;
+}
+
+.company-tour-stat-grid {
+    gap: 10px;
+}
+
+.company-tour-stat-card {
+    gap: 10px;
+    padding: 13px;
+    border-radius: 8px;
+}
+
+.company-bookings-page .company-tour-stat-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.company-bookings-page .company-tour-stat-card {
+    min-height: 76px;
+}
+
+.company-tour-table-card,
+.company-profile-card,
+.company-profile-form-card {
+    border-radius: 8px;
+}
+
+.company-tour-table th,
+.company-tour-table td {
+    padding-block: 12px;
+}
+
+.company-tour-table td {
+    font-size: 13px;
+}
+
+.company-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.company-profile-grid > .company-profile-card {
+    max-width: 720px;
+}
+
+.company-profile-grid .company-profile-fields strong {
+    overflow-wrap: anywhere;
+}
+
+.company-departures-page .company-table th,
+.company-departures-page .company-table td {
+    padding-block: 11px;
+}
+
+.company-departures-page .company-status-badge {
+    min-height: 25px;
+    padding: 4px 8px;
+    font-size: 11px;
+}
+
+@media (max-width: 1050px) {
+    .company-bookings-page .company-tour-stat-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .company-dashboard-page .company-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .company-dashboard-insights {
+        grid-template-columns: 1fr;
+    }
+
+    .company-bookings-page .company-tour-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .company-tour-form-nav {
+        top: 64px;
+    }
+
+    .company-dashboard-analytics {
+        padding: 16px;
+    }
+
+    .company-dashboard-analytics-heading {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .company-dashboard-analytics-heading h2 {
+        font-size: 19px;
+    }
+
+    .company-dashboard-analytics-icon {
+        width: 44px;
+        height: 44px;
+        flex-basis: 44px;
+    }
+}
+
+@media (max-width: 480px) {
+    .company-monthly-chart {
+        padding-inline: 14px;
+    }
+
+    .company-monthly-chart-row {
+        grid-template-columns: 48px minmax(30px, 1fr) 76px;
+        gap: 8px;
+        min-height: 44px;
+    }
+
+    .company-monthly-chart-value {
+        grid-column: 2 / -1;
+        margin-top: -8px;
+        padding-bottom: 6px;
+        font-size: 11px;
+    }
+
+    .company-dashboard-page .company-stat-card,
+    .company-dashboard-page .company-stat-card:nth-child(1),
+    .company-dashboard-page .company-stat-card:nth-child(5),
+    .company-dashboard-page .company-stat-card:nth-child(11),
+    .company-dashboard-page .company-stat-card:nth-child(12) {
+        min-height: 82px;
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .company-dashboard-page .company-stat-icon {
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
+    }
+
+    .company-dashboard-page .company-stat-card strong {
+        font-size: 18px;
     }
 }

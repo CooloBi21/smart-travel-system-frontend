@@ -1,28 +1,52 @@
 :root {
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
   --primary: #0f766e;
   --primary-dark: #115e59;
   --primary-light: #ccfbf1;
+  --focus-ring: rgb(15 118 110 / 24%);
 
   --text: #17201f;
   --muted: #66716f;
+  --muted-strong: #4b5755;
 
   --border: #e5e9e8;
+  --border-strong: #cbd5d1;
 
   --surface: #ffffff;
+  --surface-subtle: #f9fbfa;
   --background: #f6f8f7;
+  --sidebar-background: #17201f;
+  --sidebar-text: #b9c5c2;
+  --sidebar-muted: #879590;
+  --sidebar-accent: #5eead4;
 
   --danger: #b42318;
+  --danger-soft: #fee2e2;
   --warning: #92400e;
+  --warning-soft: #fef3c7;
   --success: #166534;
+  --success-soft: #dcfce7;
   --info: #1e40af;
+  --info-soft: #dbeafe;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
 
-  --shadow-sm: 0 4px 14px rgba(20, 35, 32, 0.04);
-  --shadow-md: 0 8px 28px rgba(20, 35, 32, 0.07);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+  --control-height: 42px;
+
+  --shadow-sm: 0 2px 8px rgb(20 35 32 / 5%);
+  --shadow-md: 0 8px 24px rgb(20 35 32 / 8%);
+  --transition-ui: 160ms ease;
 }
 
 /* =========================
@@ -45,20 +69,21 @@
   justify-content: center;
   gap: 8px;
 
-  min-height: 42px;
-  padding: 10px 16px;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
 
   border-radius: var(--radius-md);
 
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 650;
   text-decoration: none;
 
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    background-color var(--transition-ui),
+    border-color var(--transition-ui),
+    color var(--transition-ui),
+    transform var(--transition-ui),
+    box-shadow var(--transition-ui);
 }
 
 .primary-button {
@@ -76,13 +101,13 @@
 
 .secondary-button {
   border: 1px solid var(--border);
-  background: #ffffff;
-  color: #374151;
+  background: var(--surface);
+  color: var(--muted-strong);
 }
 
 .secondary-button:hover {
-  background: #f9fafb;
-  border-color: #cbd5d1;
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
 }
 
 /* =========================
@@ -131,7 +156,7 @@
 
   padding: 6px 12px;
 
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 
   font-size: 13px;
   font-weight: 700;
@@ -139,22 +164,22 @@
 }
 
 .status-confirmed {
-  background: #dcfce7;
+  background: var(--success-soft);
   color: var(--success);
 }
 
 .status-pending {
-  background: #fef3c7;
+  background: var(--warning-soft);
   color: var(--warning);
 }
 
 .status-cancelled {
-  background: #fee2e2;
+  background: var(--danger-soft);
   color: #991b1b;
 }
 
 .status-completed {
-  background: #dbeafe;
+  background: var(--info-soft);
   color: var(--info);
 }
 

@@ -340,6 +340,127 @@
     }
 }
 
+/* 02B.4: compact admin forms and KPI hierarchy */
+.platform-dashboard-page .platform-dashboard-primary .platform-stat-card {
+    min-height: 112px;
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.platform-dashboard-page .platform-stat-content > small {
+    color: #60777a;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.platform-destination-form,
+.platform-travel-style-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px 18px;
+}
+
+.platform-destination-form > h2,
+.platform-destination-form > .platform-modal-actions,
+.platform-travel-style-form > h2,
+.platform-travel-style-form > label:nth-of-type(3),
+.platform-travel-style-form > .platform-modal-actions {
+    grid-column: 1 / -1;
+}
+
+.platform-destination-form > .platform-destination-location,
+.platform-destination-form > .platform-destination-description {
+    grid-column: 1 / -1;
+}
+
+.platform-destination-form label,
+.platform-travel-style-form label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    color: #29494c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.platform-destination-form input,
+.platform-destination-form textarea,
+.platform-destination-form select,
+.platform-travel-style-form input,
+.platform-travel-style-form textarea,
+.platform-travel-style-form select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid #d5e1e0;
+    border-radius: 6px;
+    background: #fff;
+    color: #203b3d;
+    font: inherit;
+}
+
+.platform-destination-form textarea,
+.platform-travel-style-form textarea {
+    min-height: 104px;
+    resize: vertical;
+}
+
+.platform-destination-form .platform-modal-actions,
+.platform-travel-style-form .platform-modal-actions {
+    justify-content: flex-end;
+    margin-top: 2px;
+}
+
+.platform-category-result-count {
+    margin: 10px 0 0;
+    color: #657b7d;
+    font-size: 12px;
+}
+
+.platform-analytics-stats .platform-analytics-stat-card {
+    min-height: 92px;
+    padding: 15px 17px;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.platform-analytics-stats .platform-analytics-stat-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 7px;
+}
+
+.platform-analytics-stats .platform-analytics-stat-content {
+    gap: 5px;
+}
+
+.platform-analytics-page .platform-analytics-note {
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+@media (max-width: 640px) {
+    .platform-destination-form,
+    .platform-travel-style-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .platform-destination-form > h2,
+    .platform-destination-form > .platform-modal-actions,
+    .platform-destination-form > .platform-destination-location,
+    .platform-destination-form > .platform-destination-description,
+    .platform-travel-style-form > h2,
+    .platform-travel-style-form > label:nth-of-type(3),
+    .platform-travel-style-form > .platform-modal-actions {
+        grid-column: 1;
+    }
+}
+
 /* UI-08A: platform overview and company lifecycle */
 .platform-dashboard-primary {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1564,6 +1685,25 @@
     font-variant-numeric: tabular-nums;
 }
 
+.platform-payment-composition { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.platform-payment-composition > section { min-width: 0; }
+.platform-payment-composition__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.platform-payment-composition__heading strong { color: #19363b; font-size: 13px; }
+.platform-payment-composition__heading span { color: #526d70; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.platform-payment-bar { display: flex; height: 12px; overflow: hidden; border-radius: 999px; background: #e8eeec; }
+.platform-payment-bar > span { min-width: 0; transition: width 160ms ease; }
+.platform-payment-bar .is-method-0, .platform-payment-legend__dot.is-method-0 { background: #0f766e; }
+.platform-payment-bar .is-method-1, .platform-payment-legend__dot.is-method-1 { background: #d97706; }
+.platform-payment-legend { display: grid; gap: 8px; margin-top: 12px; }
+.platform-payment-legend > div { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 8px; color: #526d70; font-size: 12px; }
+.platform-payment-legend strong { color: #19363b; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.platform-payment-legend__dot { width: 9px; height: 9px; border-radius: 50%; }
+.platform-analytics-monthly .platform-section-header { margin-bottom: 14px; }
+
+@media (max-width: 700px) {
+    .platform-payment-composition { grid-template-columns: 1fr; gap: 18px; }
+}
+
 .platform-analytics-state {
     display: flex;
     align-items: center;
@@ -1901,8 +2041,8 @@
     gap: 8px;
     padding: 0 16px;
     border: 1px solid transparent;
-    border-radius: 7px;
-    background: #0d9488;
+    border-radius: var(--radius-md);
+    background: var(--primary);
     color: #fff;
     font: inherit;
     font-size: 13px;
@@ -1914,7 +2054,7 @@
 
 .platform-categories-header .platform-primary-button:hover:not(:disabled),
 .platform-category-modal .platform-primary-button:hover:not(:disabled) {
-    background: #0f766e;
+    background: var(--primary-dark);
     box-shadow: 0 5px 14px rgb(13 148 136 / 20%);
 }
 
@@ -1926,10 +2066,10 @@
     justify-content: center;
     gap: 8px;
     padding: 0 16px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    background: #fff;
-    color: #334155;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--muted-strong);
     font: inherit;
     font-size: 13px;
     font-weight: 700;
@@ -1952,6 +2092,10 @@
 .platform-categories-card > .platform-category-counts {
     margin-right: 22px;
     margin-left: 22px;
+}
+
+.platform-categories-card > .platform-category-result-count {
+    margin: -4px 22px 14px;
 }
 
 .platform-categories-card > .platform-section-heading {
@@ -2375,7 +2519,8 @@
 @media (max-width: 600px) {
     .platform-categories-card > .platform-section-heading,
     .platform-categories-card > .platform-category-toolbar,
-    .platform-categories-card > .platform-category-counts {
+    .platform-categories-card > .platform-category-counts,
+    .platform-categories-card > .platform-category-result-count {
         margin-right: 16px;
         margin-left: 16px;
     }
@@ -2483,8 +2628,16 @@
 
 .platform-dashboard-page .platform-dashboard-primary .platform-stat-card {
     min-width: 0;
-    min-height: 140px;
-    padding: 20px;
+    min-height: 112px;
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.platform-dashboard-page .platform-stat-content > small {
+    color: #60777a;
+    font-size: 12px;
+    line-height: 1.4;
 }
 
 /* Secondary KPI */

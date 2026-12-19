@@ -2,14 +2,9 @@ import DemandForecastPanel from '../DemandForecastPanel';
 import AnalyticsInsights from '../AnalyticsInsights';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  BarChart3,
-  Building2,
-  CalendarCheck2,
   CheckCircle2,
-  CircleDollarSign,
   CreditCard,
   RefreshCw,
-  Users,
   WalletCards,
 } from 'lucide-react';
 
@@ -133,49 +128,31 @@ export default function AnalyticsPage() {
   const hasMonthlyBookings = Array.isArray(monthlyBookings);
   const successfulPaymentsByMethod =
     overview?.successfulPaymentsByMethod;
+  const paymentMethods = [
+    { key: 'SIMULATED', label: 'Mô phỏng', count: getValidNumber(successfulPaymentsByMethod?.SIMULATED?.count), amount: getValidNumber(successfulPaymentsByMethod?.SIMULATED?.amount) },
+    { key: 'VNPAY', label: 'VNPay Sandbox', count: getValidNumber(successfulPaymentsByMethod?.VNPAY?.count), amount: getValidNumber(successfulPaymentsByMethod?.VNPAY?.amount) },
+  ];
+  const paymentBreakdownValid = paymentMethods.every((method) => method.count !== null && method.amount !== null);
+  const paymentCountTotal = paymentBreakdownValid ? paymentMethods.reduce((sum, method) => sum + method.count, 0) : null;
+  const paymentAmountTotal = paymentBreakdownValid ? paymentMethods.reduce((sum, method) => sum + method.amount, 0) : null;
 
   const stats = [
     {
-      label: 'Tổng booking',
-      value: overview?.totalBookings,
-      icon: CalendarCheck2,
-    },
-    {
-      label: 'Booking hoàn thành',
-      value: overview?.completedBookings,
-      icon: CheckCircle2,
-    },
-    {
-      label: 'Tổng thanh toán thành công',
-      value: overview?.totalSuccessfulPaymentValue ?? overview?.totalRevenue,
-      icon: CircleDollarSign,
-      currency: true,
-    },
-    {
-      label: 'Tổng giá trị booking',
+      label: 'Tổng giá trị booking (mọi trạng thái)',
       value: overview?.totalBookingValue,
       icon: WalletCards,
       currency: true,
     },
     {
-      label: 'Payment SUCCESS',
+      label: 'Giá trị thanh toán thử nghiệm thành công',
+      value: overview?.simulatedPaymentValue,
+      icon: CheckCircle2,
+      currency: true,
+    },
+    {
+      label: 'Giao dịch thanh toán thành công',
       value: overview?.successfulPaymentCount,
       icon: CreditCard,
-    },
-    {
-      label: 'Tổng tour',
-      value: overview?.totalTours,
-      icon: BarChart3,
-    },
-    {
-      label: 'Công ty hoạt động',
-      value: overview?.activeCompanies,
-      icon: Building2,
-    },
-    {
-      label: 'Khách hàng',
-      value: overview?.totalCustomers,
-      icon: Users,
     },
   ];
 
@@ -345,42 +322,39 @@ export default function AnalyticsPage() {
             <section className="platform-section platform-analytics-payments">
               <div className="platform-section-header">
                 <div>
-                  <h2>Thanh toán thành công theo phương thức</h2>
-                  <p>
-                    Chỉ bao gồm một payment SUCCESS hợp lệ cho mỗi booking.
-                  </p>
+                  <h2>Thanh toán thử nghiệm theo phương thức</h2>
+                  <p>Mỗi booking được tính tối đa một lần.</p>
                 </div>
               </div>
 
-              {!hasOverview || !successfulPaymentsByMethod ? (
+              {!hasOverview || !paymentBreakdownValid ? (
                 <AnalyticsState>
                   Chưa có dữ liệu phân loại phương thức thanh toán.
                 </AnalyticsState>
               ) : (
-                <div className="platform-analytics-status-list">
-                  <div className="platform-analytics-status-row">
-                    <span>SIMULATED</span>
-                    <strong>
-                      {formatNumber(successfulPaymentsByMethod.SIMULATED?.count)} payment ·{' '}
-                      {formatCurrency(successfulPaymentsByMethod.SIMULATED?.amount)}
-                    </strong>
-                  </div>
-
-                  <div className="platform-analytics-status-row">
-                    <span>VNPAY Sandbox</span>
-                    <strong>
-                      {formatNumber(successfulPaymentsByMethod.VNPAY?.count)} payment ·{' '}
-                      {formatCurrency(successfulPaymentsByMethod.VNPAY?.amount)}
-                    </strong>
-                  </div>
+                <div className="platform-payment-composition">
+                  <section>
+                    <div className="platform-payment-composition__heading"><strong>Theo số giao dịch</strong><span>{formatNumber(paymentCountTotal)} giao dịch</span></div>
+                    <div className="platform-payment-bar" role="img" aria-label={`Phân bố ${formatNumber(paymentCountTotal)} giao dịch thanh toán thử nghiệm`}>
+                      {paymentMethods.map((method, index) => <span key={method.key} className={`is-method-${index}`} style={{ width: paymentCountTotal > 0 ? `${method.count / paymentCountTotal * 100}%` : '0%' }} />)}
+                    </div>
+                    <div className="platform-payment-legend">
+                      {paymentMethods.map((method, index) => <div key={method.key}><span className={`platform-payment-legend__dot is-method-${index}`} /><span>{method.label}</span><strong>{formatNumber(method.count)}</strong></div>)}
+                    </div>
+                  </section>
+                  <section>
+                    <div className="platform-payment-composition__heading"><strong>Theo giá trị thanh toán</strong><span>{formatCurrency(paymentAmountTotal)}</span></div>
+                    <div className="platform-payment-bar" role="img" aria-label={`Phân bố giá trị thanh toán thử nghiệm ${formatCurrency(paymentAmountTotal)}`}>
+                      {paymentMethods.map((method, index) => <span key={method.key} className={`is-method-${index}`} style={{ width: paymentAmountTotal > 0 ? `${method.amount / paymentAmountTotal * 100}%` : '0%' }} />)}
+                    </div>
+                    <div className="platform-payment-legend">
+                      {paymentMethods.map((method, index) => <div key={method.key}><span className={`platform-payment-legend__dot is-method-${index}`} /><span>{method.label}</span><strong>{formatCurrency(method.amount)}</strong></div>)}
+                    </div>
+                  </section>
                 </div>
               )}
 
-              <p className="platform-analytics-note is-payment-note">
-                SIMULATED và VNPay Sandbox xác nhận luồng thanh toán thử nghiệm trong
-                hệ thống, không đồng nghĩa với doanh thu ngân hàng thực nhận.
-                Doanh thu thực tế: Chưa xác minh.
-              </p>
+              <p className="platform-analytics-note is-payment-note">Thanh toán thử nghiệm · không phải doanh thu thực nhận.</p>
             </section>
           </div>
 
@@ -393,10 +367,7 @@ export default function AnalyticsPage() {
               <div>
                 <h2>Booking theo tháng</h2>
 
-                <p>
-                  Số booking được tạo và giá trị booking xác nhận/hoàn thành
-                  theo tháng tạo booking.
-                </p>
+                <p>Số lượng và giá trị booking xác nhận/hoàn thành theo tháng tạo booking.</p>
               </div>
             </div>
 
@@ -430,17 +401,7 @@ export default function AnalyticsPage() {
               </div>
             )}
 
-            <p className="platform-analytics-note">
-              Giá trị booking được tính từ số khách nhân với giá mỗi khách
-              của các booking đã xác nhận hoặc hoàn thành. Đây không phải
-              số tiền đã thu thực tế. Dữ liệu theo tháng được nhóm theo
-              thời điểm tạo booking.
-            </p>
-            <p className="platform-analytics-note is-payment-note">
-              Tổng thanh toán thành công chỉ cộng payment có trạng thái SUCCESS.
-              Phương thức SIMULATED xác nhận luồng thanh toán trong hệ thống, không
-              đồng nghĩa tiền đã được ngân hàng chuyển thực tế.
-            </p>
+            <p className="platform-analytics-note">Giá trị booking không đồng nghĩa số tiền đã thu.</p>
           </section>
         </>
       )}

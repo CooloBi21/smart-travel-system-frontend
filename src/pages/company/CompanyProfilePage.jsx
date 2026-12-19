@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Building2, CheckCircle2, Image, RotateCcw, Save, ShieldCheck } from 'lucide-react';
+import { Building2, CheckCircle2, Image, RotateCcw, Save } from 'lucide-react';
 
 import PageContainer from '../../components/layout/PageContainer';
-import {
-  getActiveCompanyContextApi,
-  getMyCompanyApi,
-  updateMyCompanyApi,
-} from '../../api/company.api';
+import { getMyCompanyApi, updateMyCompanyApi } from '../../api/company.api';
 import './company-pages.css';
 
 const STATUS_LABELS = {
@@ -26,7 +22,6 @@ const toForm = (company) => ({
 
 export default function CompanyProfilePage() {
   const [company, setCompany] = useState(null);
-  const [context, setContext] = useState(null);
   const [form, setForm] = useState(toForm(null));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -37,31 +32,20 @@ export default function CompanyProfilePage() {
   const loadCompanyProfile = useCallback(async () => {
     setLoading(true);
     setError('');
-    const [companyResult, contextResult] = await Promise.allSettled([
-      getMyCompanyApi(),
-      getActiveCompanyContextApi(),
-    ]);
-
-    if (companyResult.status === 'rejected') {
+    try {
+      const response = await getMyCompanyApi();
+      const loadedCompany = response?.company || response || null;
+      setCompany(loadedCompany);
+      setForm(toForm(loadedCompany));
+      setLogoFailed(false);
+    } catch (requestError) {
       setError(
-        companyResult.reason?.response?.data?.message ||
+        requestError?.response?.data?.message ||
           'Không thể tải thông tin công ty.',
       );
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const loadedCompany =
-      companyResult.value?.company || companyResult.value || null;
-    setCompany(loadedCompany);
-    setForm(toForm(loadedCompany));
-    setLogoFailed(false);
-    setContext(
-      contextResult.status === 'fulfilled'
-        ? contextResult.value?.context || contextResult.value || null
-        : null,
-    );
-    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -104,7 +88,7 @@ export default function CompanyProfilePage() {
     <PageContainer>
       <section className="section company-page-section">
         <div className="company-page-header">
-          <div><span className="section-eyebrow">COMPANY PROFILE</span><h1>Thông tin công ty</h1><p>Thông tin doanh nghiệp và tenant context hiện tại.</p></div>
+          <div><span className="section-eyebrow">HỒ SƠ DOANH NGHIỆP</span><h1>Thông tin công ty</h1><p>Thông tin liên hệ và trạng thái doanh nghiệp của bạn.</p></div>
         </div>
         {error && <div className="company-page-alert error" role="alert"><span>{error}</span>{!company && <button type="button" className="company-secondary-button" onClick={loadCompanyProfile}><RotateCcw size={15} />Thử lại</button>}</div>}
         {success && <div className="company-page-alert success" role="status">{success}</div>}
@@ -118,17 +102,8 @@ export default function CompanyProfilePage() {
               <div><span className="section-eyebrow">COMPANY</span><h2>{company.name}</h2><p>@{company.slug || 'company'}</p></div>
             </div>
             <div className="company-profile-fields">
-              <div><span>Company ID</span><strong>{company.id}</strong></div>
-              <div><span>Slug</span><strong>{company.slug || '—'}</strong></div>
+              <div><span>Đường dẫn</span><strong>{company.slug || '—'}</strong></div>
               <div><span>Trạng thái</span><strong className="company-profile-status">{company.status === 'ACTIVE' && <CheckCircle2 size={16} />}{STATUS_LABELS[company.status] || company.status || '—'}</strong></div>
-            </div>
-          </article>
-          <article className="company-profile-card">
-            <div className="company-profile-card-header"><div className="company-profile-icon"><ShieldCheck size={21} /></div><div><span className="section-eyebrow">TENANT CONTEXT</span><h2>Context đang hoạt động</h2></div></div>
-            <div className="company-profile-fields">
-              <div><span>Company ID</span><strong>{context?.company?.id ?? company.id}</strong></div>
-              <div><span>Role</span><strong>{context?.user?.roleCode || 'COMPANY_ADMIN'}</strong></div>
-              <div><span>Tenant</span><strong>{context?.company?.name || company.name}</strong></div>
             </div>
           </article>
         </div>}

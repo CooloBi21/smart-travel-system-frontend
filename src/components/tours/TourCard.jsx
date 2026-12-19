@@ -15,7 +15,6 @@ export default function TourCard({ tour, variant = 'grid' }) {
     durationDays,
     travelStyle,
     destinationName,
-    categoryCode,
     minPrice,
     companyName,
     primaryImageUrl,
@@ -44,14 +43,9 @@ export default function TourCard({ tour, variant = 'grid' }) {
 
       <div className="tour-card-content">
         <FavoriteButton tourId={tour.id} />
-        <div className="tour-card-overline">
-          <span className="tour-card-category">{categoryCode || 'TOUR'}</span>
-          {companyName && <span className="tour-card-company"><Building2 size={13} />{companyName}</span>}
-        </div>
+        {companyName && <div className="tour-card-overline"><span className="tour-card-company"><Building2 size={13} />{companyName}</span></div>}
         <h3>{title}</h3>
-        <p className="tour-card-description">
-          {description || 'Khám phá hành trình du lịch được tuyển chọn trên Smart Travel.'}
-        </p>
+        {description && <p className="tour-card-description">{description}</p>}
         <div className="tour-card-meta">
           {destinationName && <span><MapPin size={15} />{destinationName}</span>}
           {durationDays && <span><Clock3 size={15} />{durationDays} ngày</span>}

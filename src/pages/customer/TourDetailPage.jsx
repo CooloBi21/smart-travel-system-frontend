@@ -280,10 +280,7 @@ export default function TourDetailPage() {
 
       <header className="tour-detail-header">
         <div>
-          <div className="tour-detail-overline">
-            <span>{tour.categoryCode || 'TOUR'}</span>
-            {tour.travelStyle && <span><Sparkles size={13} />{styleLabel(tour.travelStyle)}</span>}
-          </div>
+          {tour.travelStyle && <div className="tour-detail-overline"><span><Sparkles size={13} />{styleLabel(tour.travelStyle)}</span></div>}
           <h1>{tour.title}</h1>
           <FavoriteButton tourId={tour.id} />
           <div className="tour-detail-header-meta">

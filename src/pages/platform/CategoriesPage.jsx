@@ -6,13 +6,11 @@ import {
 } from 'react';
 import {
   Edit3,
-  FolderTree,
   Info,
   Plus,
   Power,
   RefreshCw,
   Search,
-  Tags,
   X,
 } from 'lucide-react';
 
@@ -230,11 +228,6 @@ export default function CategoriesPage() {
     });
   }, [categories, search, statusFilter]);
 
-  const activeCount = categories.filter(
-    (category) => category.isActive,
-  ).length;
-  const inactiveCount = categories.length - activeCount;
-
   return (
     <PageContainer>
       <section className="platform-page-header platform-categories-header">
@@ -289,27 +282,6 @@ export default function CategoriesPage() {
       )}
 
       <section className="platform-placeholder-card platform-categories-card">
-        <div className="platform-placeholder-icon">
-          <FolderTree size={24} />
-        </div>
-
-        <div className="platform-section-heading">
-          <div>
-            <h2>Quản lý danh mục</h2>
-
-            <p>Tra cứu và quản lý danh mục tour trong hệ thống.</p>
-          </div>
-
-          <div className="platform-capability">
-            <Tags size={18} />
-
-            <span>
-              Tổng số:
-              <strong> {loading || error ? '—' : categories.length}</strong>
-            </span>
-          </div>
-        </div>
-
         {!loading && !error && categories.length > 0 && (
           <>
             <div className="platform-category-toolbar">
@@ -338,12 +310,9 @@ export default function CategoriesPage() {
               </label>
             </div>
 
-            <div className="platform-category-counts">
-              <span>{categories.length} danh mục</span>
-              <span>{activeCount} đang hoạt động</span>
-              <span>{inactiveCount} đã tắt</span>
-              <span>{filteredCategories.length} kết quả phù hợp</span>
-            </div>
+            <p className="platform-category-result-count" aria-live="polite">
+              {filteredCategories.length} / {categories.length} danh mục
+            </p>
           </>
         )}
 

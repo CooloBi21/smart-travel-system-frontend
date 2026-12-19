@@ -64,9 +64,9 @@ function BudgetField({ label, value, onChange, placeholder }) {
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           placeholder={placeholder}
-          aria-label={`${label} (VND)`}
+          aria-label={`${label} (đồng)`}
         />
-        <span className="budget-unit" aria-hidden="true">VND</span>
+        <span className="budget-unit" aria-hidden="true">đ</span>
       </span>
     </label>
   );

@@ -17,7 +17,7 @@
     z-index: 100;
 
     background: rgba(255, 255, 255, 0.96);
-    border-bottom: 1px solid #e5e9e8;
+    border-bottom: 1px solid var(--border);
 
     backdrop-filter: blur(12px);
 }
@@ -39,7 +39,7 @@
     align-items: center;
     gap: 9px;
 
-    color: #0f766e;
+    color: var(--primary);
 
     font-size: 19px;
     font-weight: 800;
@@ -103,7 +103,7 @@
 
     border-radius: 999px;
 
-    background: #0f766e;
+    background: var(--primary);
 
     transform: scaleX(0);
     transform-origin: center;
@@ -153,10 +153,10 @@
     min-height: 38px;
     padding: 8px 14px;
 
-    border: 1px solid #0f766e;
-    border-radius: 9px;
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-md);
 
-    background: #0f766e;
+    background: var(--primary);
     color: #ffffff;
 
     font-size: 13px;
@@ -170,8 +170,8 @@
 
 .navbar-login:hover,
 .navbar-logout:hover {
-    background: #115e59;
-    border-color: #115e59;
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
     transform: translateY(-1px);
 }
 

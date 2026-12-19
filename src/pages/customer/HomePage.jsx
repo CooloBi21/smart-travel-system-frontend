@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, Compass, MapPin, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, Compass, Search, Sparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { getPublicToursApi } from '../../api/tours.api';
@@ -20,6 +20,7 @@ export default function HomePage() {
   const [tours, setTours] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const heroImage = tours.find((tour) => tour.primaryImageUrl)?.primaryImageUrl;
 
   const loadTours = useCallback(async () => {
     try {
@@ -67,6 +68,7 @@ export default function HomePage() {
   return (
     <main className="customer-home">
       <section className="home-hero">
+        {heroImage && <img className="home-hero-image" src={heroImage} alt="" aria-hidden="true" onError={(event) => { event.currentTarget.hidden = true; }} />}
         <div className="home-hero-inner">
           <div className="home-hero-copy">
             <span className="home-hero-eyebrow">
@@ -107,14 +109,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="home-hero-visual" aria-hidden="true">
-            <div className="home-destination-panel">
-              <MapPin size={28} />
-              <span>Khám phá Việt Nam</span>
-              <strong>Nhiều hành trình, một nơi để bắt đầu</strong>
-            </div>
-            <Compass className="home-compass" size={126} strokeWidth={1.2} />
-          </div>
         </div>
       </section>
 

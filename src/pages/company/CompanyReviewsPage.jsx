@@ -95,12 +95,6 @@ export default function CompanyReviewsPage() {
 
   const summary = data.summary;
   const distribution = summary.ratingDistribution || {};
-  const maxRatingCount = Math.max(
-    1,
-    ...[1, 2, 3, 4, 5].map((rating) =>
-      Number(distribution[rating]) || 0,
-    ),
-  );
 
   return (
     <div className="company-page-section company-reviews-page">
@@ -108,8 +102,7 @@ export default function CompanyReviewsPage() {
         <div>
           <h1>Đánh giá khách hàng</h1>
           <p>
-            Theo dõi phản hồi và mức độ hài lòng của khách hàng
-            đối với các tour của công ty. Cảm xúc được phân tích từ nội dung, độc lập với số sao; điểm tin cậy quy ước không phải xác suất chính xác.
+            Theo dõi số sao và cảm xúc phân tích từ nội dung đánh giá.
           </p>
         </div>
 
@@ -140,7 +133,7 @@ export default function CompanyReviewsPage() {
 
       {!error && (
         <>
-          <div className="company-review-summary">
+          {Number(summary.totalReviews) > 0 ? <div className="company-review-summary">
             <div className="company-review-stat-card">
               <div className="company-review-stat-icon">
                 <MessageSquareText size={21} />
@@ -168,9 +161,14 @@ export default function CompanyReviewsPage() {
                 </strong>
               </div>
             </div>
-          </div>
+          </div> : (
+            <div className="company-review-empty-summary" role="status">
+              <MessageSquareText size={17} />
+              <span>{loading ? 'Đang tải thống kê đánh giá...' : 'Chưa có đánh giá để tổng hợp.'}</span>
+            </div>
+          )}
 
-          <section className="company-review-distribution">
+          {Number(summary.totalReviews) > 0 && <section className="company-review-distribution">
             <h2>Phân bố số sao</h2>
 
             {[5, 4, 3, 2, 1].map((rating) => {
@@ -187,7 +185,7 @@ export default function CompanyReviewsPage() {
                     <div
                       className="company-review-progress-fill"
                       style={{
-                        width: `${(count / maxRatingCount) * 100}%`,
+                        width: `${Math.min(100, percentage)}%`,
                       }}
                     />
                   </div>
@@ -200,7 +198,7 @@ export default function CompanyReviewsPage() {
                 </div>
               );
             })}
-          </section>
+          </section>}
 
           <section className="company-review-list">
             <div className="company-review-list-header">

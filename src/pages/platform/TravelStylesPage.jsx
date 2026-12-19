@@ -45,7 +45,7 @@ export default function TravelStylesPage() {
   return <PageContainer>
     <section className="platform-page-header platform-categories-header"><h1>Phong cách du lịch</h1><button className="platform-primary-button" type="button" onClick={() => { setEditing(null); setForm({ ...empty }); setError(''); setSuccess(''); }}><Plus size={18} /> Thêm phong cách</button></section>
     {error && <div className="platform-error" role="alert">{error}</div>}{success && <div className="platform-category-success" role="status">{success}</div>}
-    {form && <form className="platform-form platform-placeholder-card" onSubmit={save}>
+    {form && <form className="platform-form platform-placeholder-card platform-travel-style-form" onSubmit={save}>
       <h2>{editing ? 'Chỉnh sửa phong cách' : 'Thêm phong cách'}</h2>
       <label><span>Mã phong cách</span><input value={form.code} disabled={Boolean(editing)} required maxLength={30} pattern="[A-Z][A-Z0-9_]*" onChange={(e) => setForm({ ...form, code: e.target.value })} /></label>
       <label><span>Tên phong cách</span><input value={form.name} required maxLength={120} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
@@ -54,6 +54,7 @@ export default function TravelStylesPage() {
       <div className="platform-modal-actions"><button className="platform-secondary-button" type="button" onClick={() => setForm(null)} disabled={saving}>Hủy</button><button className="platform-primary-button" type="submit" disabled={saving}>Lưu</button></div>
     </form>}
     <section className="platform-placeholder-card platform-categories-card"><div className="platform-category-toolbar"><label className="platform-category-search"><Search size={18} /><input type="search" aria-label="Tìm phong cách" placeholder="Tìm phong cách" value={search} onChange={(e) => setSearch(e.target.value)} /></label></div>
+      <p className="platform-category-result-count" aria-live="polite">Hiển thị {filtered.length} / {items.length} phong cách</p>
       {loading ? <div className="platform-category-state" role="status">Đang tải...</div> : error && items.length === 0 ? <button type="button" onClick={load}>Thử lại</button> : filtered.length === 0 ? <div className="platform-category-state">Không có phong cách phù hợp.</div> : <div className="platform-table-wrapper"><table className="platform-table platform-category-table"><thead><tr><th>Mã</th><th>Tên</th><th>Mô tả</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{filtered.map((item) => <tr key={item.code}><td data-label="Mã">{item.code}</td><td data-label="Tên">{item.name}</td><td data-label="Mô tả">{item.description || '—'}</td><td data-label="Trạng thái"><span className={`platform-status-badge ${item.isActive ? 'active' : 'inactive'}`}>{item.isActive ? 'Hoạt động' : 'Ngừng hoạt động'}</span></td><td data-label="Thao tác"><div className="platform-table-actions"><button className="platform-action-button" type="button" onClick={() => { setEditing(item.code); setForm({ code: item.code, name: item.name, description: item.description || '', isActive: item.isActive }); setError(''); setSuccess(''); }}><Pencil size={16} /> Sửa</button><button className="platform-action-button" type="button" disabled={saving} onClick={() => remove(item)}><Trash2 size={16} /> Xóa</button></div></td></tr>)}</tbody></table></div>}
     </section>
   </PageContainer>;
