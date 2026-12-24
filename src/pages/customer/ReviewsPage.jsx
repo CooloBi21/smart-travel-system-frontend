@@ -13,7 +13,7 @@ import {
   getMyReviewsApi,
   updateReviewApi,
 } from '../../api/reviews.api';
-import { getSentimentLabel, getSentimentModelName, formatConfidence } from '../review-sentiment.js';
+import { getSentimentLabel } from '../review-sentiment.js';
 import './customer-pages.css';
 
 function formatDate(value) {
@@ -179,7 +179,7 @@ export default function ReviewsPage() {
           <h1>Đánh giá của tôi</h1>
 
           <p>
-            Xem và chỉnh sửa đánh giá bạn đã gửi cho các tour. Cảm xúc được phân tích từ nội dung, độc lập với số sao; điểm tin cậy quy ước không phải xác suất chính xác.
+            Xem và chỉnh sửa đánh giá bạn đã gửi cho các tour.
           </p>
         </div>
 
@@ -361,24 +361,6 @@ export default function ReviewsPage() {
                     <p>{review.comment}</p>
                   </div>
                 )}
-
-                <div className="booking-card-footer review-analysis-footer">
-                  <span>
-                    Điểm tin cậy:{' '}
-                    <strong>
-                      {formatConfidence(review.sentimentConfidence, review.sentimentModelVersion)}
-                    </strong>
-                  </span>
-
-                  <span>
-                    Model:{' '}
-                    <strong>
-                      {getSentimentModelName(review.sentimentModelVersion)}
-                       {review.sentimentModelVersion && getSentimentModelName(review.sentimentModelVersion) !== review.sentimentModelVersion
-                         ? ` · ${review.sentimentModelVersion}` : ''}
-                    </strong>
-                  </span>
-                </div>
 
                 {review.sentimentAnalyzedAt && (
                   <div className="review-analysis-meta">
