@@ -88,7 +88,7 @@ function NotificationInbox({ token }) {
       if (!item.readAt) await markNotificationRead(item.id);
       if (!currentSession()) return;
       setOpen(false);
-      const href = /^\/(my-bookings|favorites|account)(?:[/?#]|$)|^\/tours\//.test(item.href) ? item.href : '/my-bookings';
+      const href = /^\/(my-bookings|favorites|account|partners)(?:[/?#]|$)|^\/tours\//.test(item.href) ? item.href : '/my-bookings';
       navigate(href);
     } catch { if (currentSession()) setError('Chưa thể mở thông báo. Vui lòng thử lại.'); }
     finally { if (currentSession()) setSaving(false); }
@@ -118,7 +118,7 @@ function NotificationInbox({ token }) {
         {!loading && inbox.items.map((item) => <button type="button" key={item.id} disabled={saving}
           className={`sts-notification-item${item.readAt ? '' : ' is-unread'}`} onClick={() => visit(item)}>
           <span className="sts-notification-dot" aria-label={item.readAt ? 'Đã đọc' : 'Chưa đọc'} />
-          <span className="sts-notification-content"><strong>{item.title}</strong><span>{item.message}</span>
+          <span className="sts-notification-content"><strong>{item.title}</strong><span>{['PARTNER_APPROVED', 'PARTNER_INVITATION_RESENT'].includes(item.eventType) ? 'Mở hồ sơ hợp tác để xác nhận và kích hoạt quyền doanh nghiệp.' : item.message}</span>
             <time dateTime={item.createdAt}>{displayTime(item.createdAt)}</time></span>
         </button>)}
       </div>

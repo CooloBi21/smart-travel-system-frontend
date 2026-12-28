@@ -58,7 +58,7 @@ export default function AuthPage() {
         const requestedPath = requestedLocation
           ? `${requestedLocation.pathname}${requestedLocation.search || ''}`
           : '';
-        if (requestedPath) {
+        if (requestedPath && user?.roleCode === 'CUSTOMER' && !requestedPath.startsWith('/company') && !requestedPath.startsWith('/platform')) {
           navigate(requestedPath, { replace: true });
         } else if (user?.roleCode === 'COMPANY_ADMIN') {
           navigate('/company');
@@ -111,8 +111,6 @@ export default function AuthPage() {
       <section className="auth-card">
         <div className="auth-header">
           <div className="auth-mobile-brand"><span>STS</span> Smart Travel System</div>
-          <span className="section-eyebrow">CUSTOMER PORTAL</span>
-
           <h1>
             {mode === 'login'
               ? 'Đăng nhập'
@@ -122,7 +120,7 @@ export default function AuthPage() {
           <p>
             {mode === 'login'
               ? 'Đăng nhập để tiếp tục hành trình của bạn.'
-              : 'Tạo tài khoản khách hàng mới.'}
+              : 'Tạo tài khoản để bắt đầu khám phá STS.'}
           </p>
         </div>
 

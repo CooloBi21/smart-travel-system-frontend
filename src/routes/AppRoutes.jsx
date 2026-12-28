@@ -6,8 +6,13 @@ import CompanyLayout from '../layouts/CompanyLayout';
 import PlatformLayout from '../layouts/PlatformLayout';
 
 import AuthPage from '../pages/auth/AuthPage';
+import PartnerActivationPage from '../pages/auth/PartnerActivationPage';
+import PartnerApplicationsPage from '../pages/platform/PartnerApplicationsPage';
+import PartnerContactPage from '../pages/platform/PartnerContactPage';
+import PartnerInboxPage from '../pages/company/PartnerInboxPage';
 import NotFoundPage from '../pages/NotFoundPage';
 
+import PartnerPage from '../pages/customer/PartnerPage';
 import HomePage from '../pages/customer/HomePage';
 import ExplorePage from '../pages/customer/ExplorePage';
 import TourDetailPage from '../pages/customer/TourDetailPage';
@@ -41,10 +46,12 @@ export default function AppRoutes() {
     <Routes>
       {/* AUTH */}
       <Route path="/auth" element={<AuthPage />} />
+      <Route path="/partner-activate" element={<PartnerActivationPage />} />
 
       {/* CUSTOMER */}
       <Route element={<CustomerLayout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/partners" element={<PartnerPage />} />
         <Route path="/explore" element={<ExplorePage />} />
         <Route
           path="/tours/:companySlug/:tourSlug"
@@ -79,6 +86,7 @@ export default function AppRoutes() {
           <Route path="bookings" element={<BookingsPage />} />
           <Route path="reviews" element={<CompanyReviewsPage />} />
           <Route path="profile" element={<CompanyProfilePage />} />
+          <Route path="contact" element={<PartnerInboxPage />} />
         </Route>
       </Route>
 
@@ -87,6 +95,8 @@ export default function AppRoutes() {
         <Route element={<PlatformLayout />}>
           <Route path="/platform" element={<PlatformDashboardPage />}/>
           <Route path="/platform/companies" element={<CompaniesPage />} />
+          <Route path="/platform/partner-applications" element={<PartnerApplicationsPage />} />
+          <Route path="/platform/partner-contact" element={<PartnerContactPage />} />
           <Route path="/platform/categories" element={<CategoriesPage />} />
           <Route path="/platform/destinations" element={<DestinationsPage />} />
           <Route path="/platform/travel-styles" element={<TravelStylesPage />} />

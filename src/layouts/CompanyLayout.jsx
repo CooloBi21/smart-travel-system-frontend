@@ -24,6 +24,7 @@ export default function CompanyLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const pageTitle = useMemo(() => {
+    if (location.pathname.startsWith('/company/contact')) return 'Liên hệ từ Platform';
     if (location.pathname.startsWith('/company/tours')) return 'Quản lý tour';
     if (location.pathname.startsWith('/company/bookings')) return 'Quản lý booking';
     if (location.pathname.startsWith('/company/reviews')) return 'Đánh giá khách hàng';
@@ -90,6 +91,7 @@ export default function CompanyLayout() {
           </span>
 
           <nav className="company-sidebar-nav">
+            <NavLink to="/company/contact" onClick={()=>setSidebarOpen(false)} className={({isActive})=>`company-nav-link${isActive?' active':''}`}><MessageSquareText size={18}/> Liên hệ Platform</NavLink>
             <NavLink
               to="/company"
               end

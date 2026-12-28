@@ -14,7 +14,7 @@ const STATUS_LABELS = {
   PENDING: 'Đang chờ', PROCESSING: 'Đang xử lý', RETRY_WAIT: 'Chờ gửi lại',
   ACCEPTED: 'API đã tiếp nhận', BLOCKED: 'Bị chặn', FAILED: 'Thất bại', UNKNOWN: 'Chưa xác định',
 };
-const TYPE_LABELS = { WELCOME: 'Chào mừng', BOOKING_CONFIRMATION: 'Xác nhận booking' };
+const TYPE_LABELS = { WELCOME: 'Chào mừng', BOOKING_CONFIRMATION: 'Xác nhận booking', PARTNER_APPROVED:'Duyệt đối tác',PARTNER_NEED_INFO:'Bổ sung hồ sơ',PARTNER_REJECTED:'Từ chối đối tác',PARTNER_CONTACT:'Liên hệ đối tác' };
 const STATUS_ORDER = ['PENDING', 'PROCESSING', 'ACCEPTED', 'RETRY_WAIT', 'FAILED', 'BLOCKED', 'UNKNOWN'];
 
 function countStatuses(counts, statuses) {
@@ -104,7 +104,7 @@ export default function EmailManagementPage() {
         <div className="email-management-toolbar">
           <label className="email-management-search"><Search size={17} /><input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Email, mã sự kiện hoặc booking" aria-label="Tìm email" /></label>
           <select aria-label="Lọc trạng thái" value={status} onChange={(event) => { setPage(1); setStatus(event.target.value); }}><option value="">Tất cả trạng thái</option>{STATUS_ORDER.map((key) => <option value={key} key={key}>{STATUS_LABELS[key]}</option>)}</select>
-          <select aria-label="Lọc loại email" value={type} onChange={(event) => { setPage(1); setType(event.target.value); }}><option value="">Tất cả loại email</option><option value="WELCOME">Chào mừng</option><option value="BOOKING_CONFIRMATION">Xác nhận booking</option></select>
+          <select aria-label="Lọc loại email" value={type} onChange={(event) => { setPage(1); setType(event.target.value); }}><option value="">Tất cả loại email</option><option value="WELCOME">Chào mừng</option><option value="BOOKING_CONFIRMATION">Xác nhận booking</option><option value="PARTNER_APPROVED">Duyệt đối tác</option><option value="PARTNER_NEED_INFO">Bổ sung hồ sơ</option><option value="PARTNER_REJECTED">Từ chối đối tác</option><option value="PARTNER_CONTACT">Liên hệ đối tác</option></select>
         </div>
         {loading ? <div className="email-management-state" role="status">Đang tải danh sách…</div>
           : result.rows.length === 0 ? <div className="email-management-state">Không có email phù hợp.</div>

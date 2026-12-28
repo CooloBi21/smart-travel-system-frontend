@@ -90,6 +90,8 @@ export default function Navbar() {
 
           <Link to="/explore" onClick={() => setMobileMenuOpen(false)}>Khám phá</Link>
 
+          <Link to="/partners" onClick={() => setMobileMenuOpen(false)}>Hợp tác với STS</Link>
+
           {isCustomer && (
             <>
               <Link to="/recommendations" onClick={() => setMobileMenuOpen(false)}>
@@ -206,6 +208,7 @@ export default function Navbar() {
                     {displayName}
                   </span>
 
+                  {user?.roleCode === 'PLATFORM_ADMIN' && <Link to="/platform">Quản trị nền tảng</Link>}
                   {user?.roleCode === 'COMPANY_ADMIN' && (
                     <Link to="/company">
                       Quản trị công ty

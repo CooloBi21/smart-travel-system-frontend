@@ -356,8 +356,8 @@ export default function TourDetailPage() {
               <>
                 <label className="tour-departure-select"><span>Ngày khởi hành</span><select value={selectedDepartureId} onChange={(event) => setSelectedDepartureId(event.target.value)}>{departures.map((departure) => <option key={departure.id} value={departure.id}>{formatDate(departure.departureDate)} · {formatPrice(departure.pricePerPerson)}</option>)}</select></label>
                 {selectedDeparture && <div className="tour-selected-departure"><div><CalendarDays size={18} /><span>Khởi hành<strong>{formatDate(selectedDeparture.departureDate)}</strong></span></div><div><Users size={18} /><span>Tình trạng<strong>Có thể đặt</strong></span></div><div><Users size={18} /><span>Số chỗ còn lại<strong>{selectedDeparture.availableSlots} chỗ</strong></span></div><div className="tour-booking-price"><span>Giá mỗi khách</span><strong>{formatPrice(selectedDeparture.pricePerPerson)}</strong></div></div>}
-                <Link to={`/tours/${companySlug}/${tourSlug}/booking?departureId=${selectedDepartureId}`} className="tour-booking-button">Đặt tour ngay <ArrowRight size={18} /></Link>
-                <p className="tour-booking-note"><ShieldCheck size={15} />Bạn sẽ xác nhận số khách ở bước tiếp theo.</p>
+                {isAuthenticated && user?.roleCode!=='CUSTOMER' ? <p className="booking-panel-message" role="status">Chế độ xem trước · Tài khoản quản trị không được đặt tour thực tế.</p> : <Link to={`/tours/${companySlug}/${tourSlug}/booking?departureId=${selectedDepartureId}`} className="tour-booking-button">Đặt tour ngay <ArrowRight size={18} /></Link>}
+                {(!isAuthenticated||user?.roleCode==='CUSTOMER')&&<p className="tour-booking-note"><ShieldCheck size={15} />Bạn sẽ xác nhận số khách ở bước tiếp theo.</p>}
               </>
             )}
           </div>

@@ -26,6 +26,8 @@ export default function PlatformLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const pageTitle = useMemo(() => {
+    if (location.pathname.startsWith('/platform/partner-applications')) return 'Xét duyệt đối tác';
+    if (location.pathname.startsWith('/platform/partner-contact')) return 'Liên hệ đối tác';
     if (location.pathname.startsWith('/platform/companies')) return 'Quản lý doanh nghiệp';
     if (location.pathname.startsWith('/platform/categories')) return 'Quản lý danh mục';
     if (location.pathname.startsWith('/platform/destinations')) return 'Quản lý điểm đến';
@@ -76,6 +78,8 @@ export default function PlatformLayout() {
           </span>
 
           <nav className="platform-sidebar-nav">
+            <NavLink to="/platform/partner-applications" onClick={()=>setSidebarOpen(false)} className={({isActive})=>`platform-nav-link${isActive?' active':''}`}><Building2 size={18}/> Xét duyệt đối tác</NavLink>
+            <NavLink to="/platform/partner-contact" onClick={()=>setSidebarOpen(false)} className={({isActive})=>`platform-nav-link${isActive?' active':''}`}><Mail size={18}/> Liên hệ đối tác</NavLink>
             <NavLink
               to="/platform"
               end

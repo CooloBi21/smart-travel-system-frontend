@@ -1,0 +1,21 @@
+.sts-partner-page {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px; max-width: 1160px; margin: 0 auto; padding: 56px 24px;
+}
+.sts-partner-intro { background: #162d29; color: #fff; border-radius: 18px; padding: clamp(26px, 4vw, 54px); }
+.sts-partner-intro > svg { color: #82dfce; }
+.sts-partner-intro h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.15; margin: 22px 0; color: #fff; }
+.sts-partner-intro p { color: #d4eae5; font-size: 17px; }
+.sts-partner-intro ul { display: grid; gap: 18px; list-style: none; padding: 0; margin: 36px 0 0; }
+.sts-partner-intro li { display: flex; align-items: center; gap: 12px; }
+.sts-partner-intro li svg { flex-shrink: 0; color: #82dfce; }
+.sts-partner-panel { background: #fff; border: 1px solid #dce7e3; border-radius: 18px; padding: clamp(22px, 3vw, 38px); min-width: 0; }
+.sts-partner-panel h2 { margin: 0 0 16px; color: #153a35; }
+.sts-partner-panel p { line-height: 1.6; }
+.sts-partner-panel .auth-form { margin-top: 20px; }
+.sts-partner-panel .auth-form textarea { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 7px; font: inherit; }
+.sts-partner-panel .partner-consent { display: flex; align-items: center; gap: 8px; }
+.sts-partner-panel .partner-consent input { width: 18px; min-height: 18px; flex-shrink: 0; }
+.sts-partner-status { background: #edf7f4; color: #185a4d; border-radius: 10px; padding: 16px; margin-bottom: 16px; overflow-wrap: anywhere; }
+.sts-partner-button { display: inline-block; background: #0f766e; color: #fff; border-radius: 8px; text-decoration: none; padding: 12px 18px; font-weight: 650; }
+@media (max-width: 800px) { .sts-partner-page { grid-template-columns: 1fr; padding: 24px 16px; gap: 18px; } }

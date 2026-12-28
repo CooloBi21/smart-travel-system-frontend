@@ -315,3 +315,85 @@
         padding: 20px 16px 36px;
     }
 }
+
+/* Platform sidebar viewport fix */
+
+#platform-navigation.platform-sidebar {
+    position: fixed;
+    inset: 0 auto auto 0;
+
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+
+    min-height: 0;
+    box-sizing: border-box;
+
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+
+    overflow: hidden;
+}
+
+#platform-navigation > .platform-sidebar-brand {
+    min-height: 0;
+    padding: 4px 8px 20px;
+}
+
+#platform-navigation > .platform-sidebar-section {
+    display: block;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+}
+
+#platform-navigation .platform-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow: visible;
+}
+
+#platform-navigation .platform-nav-link {
+    min-height: 44px;
+    flex-shrink: 0;
+}
+
+#platform-navigation > .platform-sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 5px;
+    margin-top: 0;
+    padding-top: 8px;
+}
+
+#platform-navigation .platform-sidebar-user {
+    padding: 10px;
+    margin-bottom: 4px;
+}
+
+#platform-navigation .platform-sidebar-action {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 8px 12px;
+}
+
+/* Very short viewport fallback */
+
+@media (max-height: 400px) {
+    #platform-navigation.platform-sidebar {
+        grid-template-rows: auto auto auto;
+        overflow-y: auto;
+    }
+
+    #platform-navigation > .platform-sidebar-section {
+        overflow: visible;
+    }
+}
