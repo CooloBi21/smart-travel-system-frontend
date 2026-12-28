@@ -20,7 +20,7 @@ export function RealtimeProvider({ children }) {
 }
 
 function RealtimeSession({ children, token, user }) {
-  const [notifications, setNotifications] = useState([]);
+  const [notificationRevision, setNotificationRevision] = useState(0);
 
   useEffect(() => {
     if (!token) {
@@ -35,19 +35,9 @@ function RealtimeSession({ children, token, user }) {
     }
 
     let active = true;
-    const handleBookingCreated = (payload) => {
+    const handleBookingCreated = () => {
       if (!active || localStorage.getItem('token') !== token) return;
-      const id = `booking-${payload?.bookingId || Date.now()}`;
-      setNotifications((current) => current.some((item) => item.id === id) ? current : [
-        {
-          id,
-          type: 'booking.created',
-          message:
-            'Đặt tour đã được tạo và đang chờ thanh toán.',
-          payload,
-        },
-        ...current,
-      ]);
+      setNotificationRevision((current) => current + 1);
     };
 
     socket.on(
@@ -67,17 +57,9 @@ function RealtimeSession({ children, token, user }) {
 
   const value = useMemo(
     () => ({
-      notifications,
-      clearNotifications: () => setNotifications([]),
-      removeNotification: (notificationId) => {
-        setNotifications((current) =>
-          current.filter(
-            (item) => item.id !== notificationId,
-          ),
-        );
-      },
+      notificationRevision,
     }),
-    [notifications],
+    [notificationRevision],
   );
 
   return (

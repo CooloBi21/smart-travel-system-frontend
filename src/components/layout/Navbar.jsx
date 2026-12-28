@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Bell,
   CalendarCheck,
   ChevronDown,
   CircleUserRound,
@@ -16,12 +15,11 @@ import {
 } from 'lucide-react';
 
 import { useAuth } from '../../context/useAuth';
-import { useRealtime } from '../../realtime/useRealtime';
+import NotificationBell from './NotificationBell';
 import './layout.css';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
-  const { notifications, removeNotification } = useRealtime();
   const navigate = useNavigate();
 
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -111,43 +109,7 @@ export default function Navbar() {
         <div className="navbar-actions">
           {isAuthenticated ? (
             <>
-              <div className="navbar-notification-wrapper">
-                <button
-                  type="button"
-                  className="navbar-notification"
-                  aria-label="Thông báo"
-                >
-                  <Bell size={18} />
-
-                  {notifications.length > 0 && (
-                    <span className="navbar-notification-count">
-                      {notifications.length}
-                    </span>
-                  )}
-                </button>
-
-                {notifications.length > 0 && (
-                  <div className="navbar-notification-panel">
-                    {notifications.slice(0, 5).map((notification) => (
-                      <div
-                        className="navbar-notification-item"
-                        key={notification.id}
-                      >
-                        <p>{notification.message}</p>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            removeNotification(notification.id)
-                          }
-                        >
-                          Đóng
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <NotificationBell />
 
               {isCustomer ? (
                 <div
